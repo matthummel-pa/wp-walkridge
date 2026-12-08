@@ -221,7 +221,7 @@ Requires PHP 8.3 and WordPress 6.6+. Sage 11 / Acorn will not run on 8.1.
 | Concept badge on the canvas | Hide in Theme Settings → Advanced |
 | Live checkout is fiction | Real Woo payments + tax/shipping |
 | Gettysburg copy as a ThemeForest-style demo | Your battlefield, your licensing, your prices |
-| Theme 1.7.2 in git; live host may lag | Ship a Release zip via Update Theme |
+| Theme 1.7.3 in git; live host may lag | Ship a Release zip via Update Theme |
 
 Do not present the live concept as a working ticket office. Do not invent guest reviews.
 

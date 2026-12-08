@@ -1707,6 +1707,10 @@ select:focus-visible,
 [data-theme="light"] .compare a {
   color: var(--gold-800);
 }
+/* Product tabs: the dark-mode gold-300 tab links were 1.38:1 on the white tab (axe color-contrast). */
+[data-theme="light"] .woocommerce div.product .woocommerce-tabs ul.tabs li a {
+  color: var(--gold-800);
+}
 [data-theme="light"] .woocommerce-page-wrap h1,
 [data-theme="light"] .woocommerce-page-wrap h2,
 [data-theme="light"] .woocommerce-page-wrap h3,

@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/matthummel-pa/wp-walkridge/actions/workflows/wp-review.yml"><img src="https://github.com/matthummel-pa/wp-walkridge/actions/workflows/wp-review.yml/badge.svg" alt="WP Review" /></a>
   <a href="https://github.com/matthummel-pa/wp-walkridge/releases"><img src="https://img.shields.io/github/v/release/matthummel-pa/wp-walkridge?label=release&color=6b521f" alt="Latest release" /></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.7.2-c4a35a" alt="Version 1.7.2" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.7.3-c4a35a" alt="Version 1.7.3" /></a>
   <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.3+" />
   <img src="https://img.shields.io/badge/WordPress-6.6%2B-21759B?logo=wordpress&logoColor=white" alt="WordPress 6.6+" />
   <img src="https://img.shields.io/badge/WooCommerce-ready-96588A?logo=woocommerce&logoColor=white" alt="WooCommerce ready" />
