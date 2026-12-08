@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 6.8
 Requires PHP: 8.3
-Stable tag: 1.7.2
+Stable tag: 1.7.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: e-commerce, custom-logo, custom-menu, featured-images, footer-widgets, theme-options, translation-ready, one-column, threaded-comments
@@ -114,6 +114,9 @@ Original compass mark (header/footer SVG; also `docs/brand/walkridge-mark.svg`):
 * Palette sample: slate `#0c1218` / `#17212c`, gold `#e0be72`, parchment `#f7f1e3`
 
 == Changelog ==
+
+= 1.7.3 =
+* Fix: product tab links (Description, Reviews) were light gold on white in light mode. They are dark gold now.
 
 = 1.7.2 =
 * Light-theme WCAG 2.2: gold-800 focus rings, placeholder contrast, denser sections, skip link above the sticky bar

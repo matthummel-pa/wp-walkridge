@@ -4,6 +4,10 @@
 
 - Marketing README, SUPPORT, compass mark, and live screenshots for GitHub / ThemeForest (no theme zip on `main`)
 
+## 1.7.3 — 2026-12-08
+
+- **Product tabs contrast (light mode):** the Description and Reviews tab links on a tour product used the dark-mode gold (`#f0d9a0`) on a white tab, 1.38:1. They now use gold-800 (`#6b521f`), like the other WooCommerce links in light mode. Found with axe-core 4.10.2 on the live demo.
+
 ## 1.7.2 — 2026-09-21
 
 Live WCAG 2.2 + light-theme UX pass (local theme only).
