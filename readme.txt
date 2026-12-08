@@ -18,7 +18,7 @@ Marketing pages are Walkridge Gutenberg blocks (Home, Tours, Guides, Area, Conta
 
 The sample office in the preview is named Walkridge — replace it under Theme Settings. This is a concept theme. Sample phones are 555 numbers (office `(717) 555-0100`). Concept emails use `@walkridge.test`. It is not a live ticket desk, licensed park concession, or payment processor by itself.
 
-Live concept: https://walkridge.matthummel.com/ (host version may lag git 1.7.2)
+Live concept: https://walkridge.matthummel.com/ (host version may lag git 1.7.3)
 Support: https://github.com/matthummel-pa/wp-walkridge/blob/main/SUPPORT.md
 Screenshots: docs/marketplace/screenshots/ in the git repo. Fiction: 555 phones, @walkridge.test.
 
