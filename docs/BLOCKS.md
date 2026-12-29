@@ -1,6 +1,6 @@
 # Walkridge Gutenberg blocks
 
-The main pages are built from blocks. Add the sample layouts from **Appearance → Theme Settings → Advanced** or **Tools → Walkridge Blocks**. Support index: [SUPPORT.md](../SUPPORT.md).
+The main pages are built from blocks. Add the sample layouts from **Appearance → Theme Settings → Advanced** or **Tools → Walkridge Blocks**. Support index: [Walkridge support](../SUPPORT.md).
 
 If visitors see raw `<!-- wp:walkridge/...` comments, update to **1.7.2** and re-seed. See SUPPORT → Troubleshooting.
 

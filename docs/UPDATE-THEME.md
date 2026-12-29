@@ -1,6 +1,6 @@
 # Update Theme
 
-**Appearance → Update Theme** is the install screen. It is separate from Theme Settings. See also [SUPPORT.md](../SUPPORT.md).
+**Appearance → Update Theme** is the install screen. It is separate from Theme Settings. See also [Walkridge support](../SUPPORT.md).
 
 The current version is **1.7.2**.
 
