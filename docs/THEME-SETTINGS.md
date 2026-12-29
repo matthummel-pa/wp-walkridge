@@ -1,10 +1,10 @@
 # Theme Settings
 
-**Appearance → Theme Settings** is the graphical front door for Walkridge identity. Buyer summary: [SUPPORT.md](../SUPPORT.md) · marketing: [README.md](../README.md).
+**Appearance → Theme Settings** is the graphical front door for Walkridge identity. Buyer summary: [SUPPORT.md](../SUPPORT.md).
 
-## Why it exists
+## What you can change
 
-Customizer persists `theme_mod` values and offers live preview. Buyers should not have to learn it first. Theme Settings edits the same mods with visual cards:
+The same settings as the Customizer, shown as visual cards:
 
 - Brand (site title, office name, subtitle, tagline, logo)
 - Contact desk (phone, email, address, hours)
