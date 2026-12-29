@@ -1,8 +1,8 @@
 # Walkridge Gutenberg blocks
 
-All marketing pages render `the_content()`. Seed from **Appearance → Theme Settings → Advanced** or **Tools → Walkridge Blocks**. Support index: [SUPPORT.md](../SUPPORT.md).
+The main pages are built from blocks. Add the sample layouts from **Appearance → Theme Settings → Advanced** or **Tools → Walkridge Blocks**. Support index: [SUPPORT.md](../SUPPORT.md).
 
-If visitors see raw `<!-- wp:walkridge/...` comments, update to **1.7.2** and re-seed (`wr_demo_layouts_v5`). See SUPPORT → Troubleshooting.
+If visitors see raw `<!-- wp:walkridge/...` comments, update to **1.7.2** and re-seed. See SUPPORT → Troubleshooting.
 
 ## Category `walkridge`
 
@@ -44,4 +44,4 @@ FAQ, roster, timeline, cards, and reviews use one line per entry with `|` column
 
 Do not add page custom fields for marketing copy. Theme Settings / Customizer remain for office identity (phone, hours, logo).
 
-Blade templates only supply breadcrumbs and `the_content()`. Do not put page bodies back into `page-*.blade.php`.
+Edit page text in the block editor.
