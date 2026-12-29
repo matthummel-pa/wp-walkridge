@@ -26,10 +26,10 @@ Setup help and fixes for Walkridge. Live concept: [walkridge.matthummel.com](htt
 |---|---|
 | Live concept | [walkridge.matthummel.com](https://walkridge.matthummel.com/) |
 | Install the theme | [Install](#install) |
-| Brand, phone, hours, logo | **Appearance → Theme Settings** · [docs/THEME-SETTINGS.md](docs/THEME-SETTINGS.md) |
+| Brand, phone, hours, logo | **Appearance → Theme Settings** · [Theme settings](docs/THEME-SETTINGS.md) |
 | Live preview of the same settings | **Appearance → Customize → Identity** |
-| Newer zip | **Appearance → Update Theme** · [docs/UPDATE-THEME.md](docs/UPDATE-THEME.md) |
-| Seed page layouts | Theme Settings → Advanced, or **Tools → Walkridge Blocks** · [docs/BLOCKS.md](docs/BLOCKS.md) |
+| Newer zip | **Appearance → Update Theme** · [Updating the theme](docs/UPDATE-THEME.md) |
+| Seed page layouts | Theme Settings → Advanced, or **Tools → Walkridge Blocks** · [Blocks guide](docs/BLOCKS.md) |
 
 ---
 
@@ -71,7 +71,7 @@ Setup help and fixes for Walkridge. Live concept: [walkridge.matthummel.com](htt
 
 Light parchment is first-run. The header sun/moon control stores a visitor preference in the browser and does not change the site-wide default.
 
-Details: [docs/THEME-SETTINGS.md](docs/THEME-SETTINGS.md).
+Details: [Theme settings](docs/THEME-SETTINGS.md).
 
 ---
 
@@ -82,7 +82,7 @@ Details: [docs/THEME-SETTINGS.md](docs/THEME-SETTINGS.md).
 1. Open **Appearance → Update Theme**.
 2. Click **Install latest GitHub Release**, or **Upload ZIP**.
 
-Details: [docs/UPDATE-THEME.md](docs/UPDATE-THEME.md).
+Details: [Updating the theme](docs/UPDATE-THEME.md).
 
 ---
 
@@ -90,7 +90,7 @@ Details: [docs/UPDATE-THEME.md](docs/UPDATE-THEME.md).
 
 Home, Tours, Guides, Area, Contact, and Refund Policy are built from blocks. Seeded layouts use the **Walkridge** block category (`walkridge/*`). Edit the words in the block editor.
 
-Catalog and seeded page map: [docs/BLOCKS.md](docs/BLOCKS.md). Per-block notes: [docs/blocks/](docs/blocks/).
+Catalog and seeded page map: [Blocks guide](docs/BLOCKS.md). Per-block notes: [Block notes](docs/blocks/).
 
 The editor shows the same colours as your site. The header and footer are hidden while you edit.
 

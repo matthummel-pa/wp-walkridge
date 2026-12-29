@@ -1,6 +1,6 @@
 # Theme Settings
 
-**Appearance → Theme Settings** is the graphical front door for Walkridge identity. Buyer summary: [SUPPORT.md](../SUPPORT.md).
+**Appearance → Theme Settings** is the graphical front door for Walkridge identity. Buyer summary: [Walkridge support](../SUPPORT.md).
 
 ## What you can change
 
