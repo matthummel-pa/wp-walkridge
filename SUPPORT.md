@@ -1,6 +1,6 @@
 # Walkridge support
 
-Setup help and fixes for WalkRidge. Live concept: [walkridge.matthummel.com](https://walkridge.matthummel.com/).
+Setup help and fixes for Walkridge. Live concept: [walkridge.matthummel.com](https://walkridge.matthummel.com/).
 
 ## Contents
 
@@ -143,7 +143,7 @@ Rename it back to `walkridge`.
 Check that your host runs PHP 8.3 or newer, then upload a fresh `walkridge.zip`.
 
 **Gutenberg comments leaked as page text (`<!-- wp:walkridge/...` or `&lt;!-- wp:`).**  
-Update to 1.7.2, then re-seed from Tools → Walkridge Blocks and clear your page cache.
+Update to 1.7.2. Then re-seed from Tools → Walkridge Blocks and clear your page cache. Re-seeding replaces the text on the sample pages, including your edits, so copy anything you want to keep first.
 
 **Can I use Elementor?**  
 The theme is not built around a page builder. Marketing pages expect Walkridge blocks.
@@ -158,7 +158,7 @@ Clear your host’s page cache (for example LiteSpeed), and your CDN if you use 
 
 ### You see raw block comments on a page
 
-Update to theme 1.7.2, then re-seed from Tools → Walkridge Blocks.
+Update to theme 1.7.2, then re-seed from Tools → Walkridge Blocks. This replaces your edits on the sample pages, so copy them first.
 
 ### Shop shows “Coming soon”
 
