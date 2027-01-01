@@ -9,7 +9,6 @@
 
 namespace App;
 
-use App\Support\BlockMigration;
 use App\Support\Identity;
 
 add_action('admin_menu', function (): void {
@@ -114,9 +113,9 @@ add_action('admin_post_wr_save_theme_settings', function (): void {
     $redirect = ['page' => 'wr-theme-settings', 'wr_saved' => '1'];
     $seed = sanitize_key(wp_unslash((string) ($_POST['wr_after_save'] ?? '')));
     if ($seed === 'seed_blocks' && current_user_can('manage_options')) {
-        wr_ensure_concept_pages_and_menus();
-        $result = BlockMigration::seedDemoPages();
-        $redirect['wr_seeded'] = (string) (int) ($result['updated'] ?? 0);
+        $result = wr_create_demo_content();
+        $redirect['wr_demo_pages'] = (string) $result['pages'];
+        $redirect['wr_demo_products'] = (string) $result['products'];
     }
 
     wp_safe_redirect(add_query_arg($redirect, admin_url('themes.php')));
@@ -151,24 +150,21 @@ function wr_render_theme_settings_page(): void
     echo '<div class="wrap wr-settings">';
     // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only admin query flags after capability check
     $saved = isset($_GET['wr_saved']) ? sanitize_text_field(wp_unslash((string) $_GET['wr_saved'])) : '';
-    $seeded = isset($_GET['wr_seeded']) ? absint(wp_unslash((string) $_GET['wr_seeded'])) : 0;
+    $demoPages = isset($_GET['wr_demo_pages']) ? absint(wp_unslash((string) $_GET['wr_demo_pages'])) : null;
+    $demoProducts = isset($_GET['wr_demo_products']) ? absint(wp_unslash((string) $_GET['wr_demo_products'])) : 0;
     // phpcs:enable WordPress.Security.NonceVerification.Recommended
     if ($saved !== '') {
         echo '<div class="notice notice-success is-dismissible"><p>'.esc_html__('Theme settings saved. Identity, header, and footer now use these values.', 'walkridge').'</p></div>';
     }
-    if ($seeded > 0) {
-        echo '<div class="notice notice-success is-dismissible"><p>'.esc_html(sprintf(
-            /* translators: %d: pages updated */
-            __('Seeded Gutenberg layouts on %d page(s).', 'walkridge'),
-            $seeded
-        )).'</p></div>';
+    if ($demoPages !== null) {
+        echo '<div class="notice notice-success is-dismissible"><p>'.esc_html(wr_demo_content_notice($demoPages, $demoProducts)).'</p></div>';
     }
 
     echo '<header class="wr-settings__hero">';
     echo '<div class="wr-settings__hero-copy">';
     echo '<p class="wr-settings__kicker">'.esc_html__('Walkridge', 'walkridge').'</p>';
     echo '<h1>'.esc_html__('Theme Settings', 'walkridge').'</h1>';
-    echo '<p>'.esc_html__('Graphical controls for the tour office. These write the same settings as Customize → Identity. Use Advanced only when you need Customizer live preview, block seeding, or a gold accent override.', 'walkridge').'</p>';
+    echo '<p>'.esc_html__('Graphical controls for the tour office. These write the same settings as Customize → Identity. Use Advanced only when you need Customizer live preview, demo content, or a gold accent override.', 'walkridge').'</p>';
     echo '<p class="wr-settings__links">';
     echo '<a class="button button-secondary" href="'.esc_url($updateUrl).'">'.esc_html__('Update Theme', 'walkridge').'</a> ';
     echo '<a class="button button-secondary" href="'.esc_url($identityUrl).'">'.esc_html__('Open Customizer', 'walkridge').'</a> ';
@@ -283,8 +279,8 @@ function wr_render_theme_settings_page(): void
 
     echo '<section class="wr-card">';
     echo '<h2>'.esc_html__('Page blocks', 'walkridge').'</h2>';
-    echo '<p>'.esc_html__('Home, Tours, Guides, Area, Contact, and Refund Policy are Gutenberg layouts made of Walkridge blocks. Seed overwrites those pages with the concept demo.', 'walkridge').'</p>';
-    echo '<label class="wr-check"><input type="checkbox" name="wr_after_save" value="seed_blocks"> '.esc_html__('After save, seed demo block layouts on concept pages', 'walkridge').'</label>';
+    echo '<p>'.esc_html__('Home, Tours, Guides, Area, Contact, and Refund Policy are Gutenberg layouts made of Walkridge blocks. You can add the demo versions as drafts to start from. Pages you already have are not changed.', 'walkridge').'</p>';
+    echo '<label class="wr-check"><input type="checkbox" name="wr_after_save" value="seed_blocks"> '.esc_html__('After save, add the demo pages and tours as drafts', 'walkridge').'</label>';
     echo '<p><a class="button" href="'.esc_url($blocksUrl).'">'.esc_html__('Open Walkridge Blocks tools', 'walkridge').'</a></p>';
     echo '</section>';
 

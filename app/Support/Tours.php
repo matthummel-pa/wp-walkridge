@@ -200,13 +200,16 @@ class Tours
     }
 
     /**
-     * Create published simple products for each concept tour when WooCommerce is active.
-     * Idempotent: skips slugs that already exist.
+     * Add a simple product for each concept tour when WooCommerce is active.
+     * Skips any tour whose slug or SKU is already in use.
+     *
+     * @param  string  $status  'draft', or 'publish' for a throwaway dev site.
+     * @return int Products created.
      */
-    public static function ensureProducts(): void
+    public static function createDemoProducts(string $status = 'draft'): int
     {
         if (! class_exists('WC_Product_Simple') || ! function_exists('wc_get_product_id_by_sku')) {
-            return;
+            return 0;
         }
 
         $cat = term_exists('tours', 'product_cat');
@@ -223,39 +226,55 @@ class Tours
         $catId = is_array($cat) ? (int) ($cat['term_id'] ?? 0) : 0;
 
         $order = 1;
+        $created = 0;
         foreach (self::defaults() as $slug => $spec) {
-            $existing = get_page_by_path($slug, OBJECT, 'product');
-            if ($existing instanceof \WP_Post) {
+            // WooCommerce throws an exception on a duplicate SKU, so check it first.
+            $sku = (string) ($spec['sku'] ?? '');
+            if (
+                get_page_by_path($slug, OBJECT, 'product') instanceof \WP_Post
+                || ($sku !== '' && wc_get_product_id_by_sku($sku) > 0)
+            ) {
                 $order++;
 
                 continue;
             }
 
-            $product = new \WC_Product_Simple();
-            $product->set_name((string) ($spec['title'] ?? $slug));
-            $product->set_slug($slug);
-            $product->set_status('publish');
-            $product->set_catalog_visibility('visible');
-            $product->set_virtual(true);
-            $product->set_sold_individually(false);
-            $product->set_regular_price((string) ($spec['price'] ?? ''));
-            $product->set_short_description((string) ($spec['excerpt'] ?? ''));
-            $product->set_description((string) ($spec['description'] ?? ''));
-            $product->set_sku((string) ($spec['sku'] ?? ''));
-            $product->set_menu_order($order);
-            $product->set_stock_status('instock');
-            $product->update_meta_data('_wr_duration', (string) ($spec['duration'] ?? ''));
-            $product->update_meta_data('_wr_capacity', (string) ($spec['capacity'] ?? ''));
-            $product->update_meta_data('_wr_difficulty', (string) ($spec['difficulty'] ?? ''));
-            $product->update_meta_data('_wr_category', (string) ($spec['category'] ?? 'historical'));
-            $product->update_meta_data('_wr_kicker', (string) ($spec['kicker'] ?? ''));
+            try {
+                $product = new \WC_Product_Simple;
+                $product->set_name((string) ($spec['title'] ?? $slug));
+                $product->set_slug($slug);
+                $product->set_status($status === 'publish' ? 'publish' : 'draft');
+                $product->set_catalog_visibility('visible');
+                $product->set_virtual(true);
+                $product->set_sold_individually(false);
+                $product->set_regular_price((string) ($spec['price'] ?? ''));
+                $product->set_short_description((string) ($spec['excerpt'] ?? ''));
+                $product->set_description((string) ($spec['description'] ?? ''));
+                $product->set_sku($sku);
+                $product->set_menu_order($order);
+                $product->set_stock_status('instock');
+                $product->update_meta_data('_wr_duration', (string) ($spec['duration'] ?? ''));
+                $product->update_meta_data('_wr_capacity', (string) ($spec['capacity'] ?? ''));
+                $product->update_meta_data('_wr_difficulty', (string) ($spec['difficulty'] ?? ''));
+                $product->update_meta_data('_wr_category', (string) ($spec['category'] ?? 'historical'));
+                $product->update_meta_data('_wr_kicker', (string) ($spec['kicker'] ?? ''));
 
-            $id = (int) $product->save();
-            if ($id > 0 && $catId > 0) {
-                wp_set_object_terms($id, [$catId], 'product_cat');
+                $id = (int) $product->save();
+            } catch (\WC_Data_Exception $e) {
+                // WooCommerce refused this one. Carry on with the rest.
+                $id = 0;
+            }
+
+            if ($id > 0) {
+                $created++;
+                if ($catId > 0) {
+                    wp_set_object_terms($id, [$catId], 'product_cat');
+                }
             }
 
             $order++;
         }
+
+        return $created;
     }
 }

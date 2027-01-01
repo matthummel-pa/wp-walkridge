@@ -35,6 +35,6 @@ Marketing copy lives in **Walkridge** Gutenberg blocks, not page custom fields. 
 | Copy Section | [copy-section](copy-section.md) |
 | Refund Policy | [refund-policy](refund-policy.md) |
 
-## Reseed demo layouts
+## Add the demo layouts
 
-Tools → Walkridge Blocks → Seed demo block layouts.
+Tools → Walkridge Blocks → Add demo pages and tours as drafts.

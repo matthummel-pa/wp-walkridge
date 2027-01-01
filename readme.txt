@@ -14,7 +14,7 @@ WooCommerce-ready WordPress theme for licensed-guide battlefield tours — booka
 
 Walkridge is a classic (non-block) Sage 11 WordPress theme for a licensed-guide battlefield tour company: bookable tours via WooCommerce, guide bios, area context, and a contact desk.
 
-Marketing pages are Walkridge Gutenberg blocks (Home, Tours, Guides, Area, Contact, Refund Policy). Seed them from **Appearance → Theme Settings → Advanced** or **Tools → Walkridge Blocks**. Buyers change brand, phone, email, hours, and the header button from **Appearance → Theme Settings**. Customizer → Identity is the live-preview twin. Upload a logo on Theme Settings or Site Identity. Booking CTAs point at the WooCommerce shop. **Walkridge Bookings** and **Walkridge Field Map** come with Walkridge Pro. The theme runs without them.
+Marketing pages are Walkridge Gutenberg blocks (Home, Tours, Guides, Area, Contact, Refund Policy). Add the demo versions as draft pages from **Appearance → Theme Settings → Advanced** or **Tools → Walkridge Blocks**. Buyers change brand, phone, email, hours, and the header button from **Appearance → Theme Settings**. Customizer → Identity is the live-preview twin. Upload a logo on Theme Settings or Site Identity. Booking CTAs point at the WooCommerce shop. **Walkridge Bookings** and **Walkridge Field Map** come with Walkridge Pro. The theme runs without them.
 
 The sample office in the preview is named Walkridge — replace it under Theme Settings. This is a concept theme. Sample phones are 555 numbers (office `(717) 555-0100`). Concept emails use `@walkridge.test`. It is not a live ticket desk, licensed park concession, or payment processor by itself.
 
@@ -46,8 +46,8 @@ This theme ships compiled Vite assets and an Acorn/Sage vendor tree. The directo
 2. Activate Walkridge. The folder name must stay `walkridge`.
 3. Optional — install and activate WooCommerce for the bookable tour shop. The marketing site, contact form, and blog run without it. If you activate WooCommerce, disable "Coming soon" mode if the shop shows a placeholder screen.
 4. Go to Appearance → Theme Settings (identity, logo, Advanced). Customizer is optional.
-5. Appearance → Menus — assign Primary and Footer menus.
-6. Publish Pages with slugs `tours`, `guides`, `area`, `contact` (plus a static front page) and seed Walkridge blocks.
+5. Optional: add the demo pages and tours as drafts from Tools → Walkridge Blocks. Edit and publish the ones you want, then choose your Home page under Settings → Reading.
+6. Appearance → Menus — assign Primary and Footer menus.
 7. Appearance → Update Theme to install later zips.
 8. Optional: install the pack’s companion plugins (Bookings, Field Map) and/or the child theme.
 

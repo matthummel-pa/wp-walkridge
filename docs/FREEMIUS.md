@@ -4,7 +4,7 @@ Freemius handles checkout, sales tax, license keys, downloads and updates. The t
 
 | Edition | What it has |
 | --- | --- |
-| **Walkridge (free)** | The full theme: all 22 blocks, seeded page layouts, WooCommerce tours, Theme Settings |
+| **Walkridge (free)** | The full theme: all 22 blocks, demo page layouts, WooCommerce tours, Theme Settings |
 | **Walkridge Pro** | Everything in free, plus the Walkridge Bookings and Walkridge Field Map plugins and Tools → Block Generator. Email support and a year of updates |
 
 Freemius product `48940`, store `21514`. Pro plan `86435`, billed yearly: 1 site $59.99, 5 sites $99.99, unlimited $199.99. Free plan `86433`.

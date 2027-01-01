@@ -104,7 +104,7 @@ function wr_render_setup_page(): void
     echo '<li><a href="'.esc_url($identityUrl).'">'.esc_html__('Theme Settings', 'walkridge').'</a> — '.esc_html__('Graphical identity, contact desk, header, footer, and Advanced controls.', 'walkridge').'</li>';
     echo '<li><a href="'.esc_url($customizer).'">'.esc_html__('Customizer (advanced)', 'walkridge').'</a> — '.esc_html__('Live preview for the same identity mods. Logo also lives under Site Identity.', 'walkridge').'</li>';
     echo '<li><a href="'.esc_url($updateUrl).'">'.esc_html__('Update Theme', 'walkridge').'</a> — '.esc_html($githubUpdates ? __('Install a production zip or pull from GitHub.', 'walkridge') : __('New versions show up with your other WordPress updates.', 'walkridge')).'</li>';
-    echo '<li><a href="'.esc_url($blocksUrl).'">'.esc_html__('Walkridge Blocks', 'walkridge').'</a> — '.esc_html__('Seed Home, Tours, Guides, Area, Contact, and Refund Policy as Gutenberg layouts.', 'walkridge').'</li>';
+    echo '<li><a href="'.esc_url($blocksUrl).'">'.esc_html__('Walkridge Blocks', 'walkridge').'</a> — '.esc_html__('Add demo versions of Home, Tours, Guides, Area, Contact, and Refund Policy as draft pages.', 'walkridge').'</li>';
     echo '<li><a href="'.esc_url($menusUrl).'">'.esc_html__('Menus', 'walkridge').'</a> — ';
     echo ($hasPrimary && $hasFooter)
         ? esc_html__('Primary and Footer menus are assigned.', 'walkridge')
@@ -120,7 +120,7 @@ function wr_render_setup_page(): void
         echo esc_html__('Bookings and Field Map come with Walkridge Pro. Tours still sell as WooCommerce products without them.', 'walkridge');
     }
     echo '</li>';
-    echo '<li>'.esc_html__('Pages', 'walkridge').' — '.esc_html__('Publish Pages with slugs tours, guides, area, contact, and refund-policy, then seed Walkridge Gutenberg blocks.', 'walkridge').'</li>';
+    echo '<li>'.esc_html__('Pages', 'walkridge').' — '.esc_html__('Edit and publish the draft pages, then choose your Home page under Settings → Reading. Menu links to Tours, Guides, Area, and Contact need those pages published, or your own menu.', 'walkridge').'</li>';
     echo '</ol>';
     echo '<p class="description" style="max-width:70ch">'.esc_html__('Turn off the concept demo badge and author credit under Customize → Identity before you show this to a client.', 'walkridge').' ';
     echo esc_html__('Current brand:', 'walkridge').' <strong>'.esc_html(Identity::brandName()).'</strong></p>';
