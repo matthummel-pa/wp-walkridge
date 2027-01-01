@@ -185,6 +185,11 @@
     function open(id, from) {
       const marker = markers.get(id);
       if (!map || !marker) return;
+      if (marker.isPopupOpen()) {
+        opener = from || null;
+        marker.getPopup().getElement().querySelector('.wrfm__popup-title').focus({ preventScroll: true });
+        return;
+      }
       nextOpener = from || null;
       const show = () => marker.openPopup();
       if (monumentLayer && monumentLayer.hasLayer(marker)) {
