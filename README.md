@@ -69,8 +69,8 @@ Most "tour" themes are magazine skins with a contact form taped on: tours are po
 
 | Decision | What it means for the operator |
 | --- | --- |
-| **Tours are WooCommerce products** | Guests add a tour to the cart and check out. Catalog, product, cart, checkout, and account templates ship in the theme; five concept products seed on install. |
-| **Pages are blocks** | Home, Tours, Guides, Area, Contact, and Refund Policy render from Gutenberg (`the_content()`) using 22 Walkridge blocks. **Tools → Walkridge Blocks** seeds every layout. |
+| **Tours are WooCommerce products** | Guests add a tour to the cart and check out. Catalog, product, cart, checkout, and account templates ship in the theme; add five concept tours as drafts when you want them. |
+| **Pages are blocks** | Home, Tours, Guides, Area, Contact, and Refund Policy render from Gutenberg (`the_content()`) using 22 Walkridge blocks. **Tools → Walkridge Blocks** adds every layout as a draft page. |
 | **Identity is a setting** | Brand, logo, phone, email, hours, header CTA, social, light/dark default, demo badge — **Appearance → Theme Settings**. No code for the office. |
 | **Light first, WCAG 2.2** | Parchment first paint, gold-800 links, visible focus, 44 px targets, skip link, named payment marks, text star ratings. Dark is a toggle, not the default. |
 | **Compiled zip** | Buyers upload one `walkridge.zip` with `public/build` and production `vendor/`. Composer and npm never run on the host. |
@@ -84,7 +84,7 @@ Most "tour" themes are magazine skins with a contact form taped on: tours are po
 Home Hero (stats, path cards, marquee), Page Intro, Info Strip, About Split, Pathway Cards, Timeline (three battle days), Tour Grid, Card Grid, Guest Reviews, Journal Cards, Book Band, Copy Section, Refund Policy (dates, windows, contact), Area Map (photo pin, embed, or Field Map), Area Facts, Town Grid, CTA Band, Contact Desk, FAQ List, Guide Roster, Section Heading, Custom — each a `block.json` folder under [`blocks/`](blocks/) with shared inspector options ([`app/block-options.php`](app/block-options.php)). Full list and page roles: [`docs/BLOCKS.md`](docs/BLOCKS.md).
 
 - **Block Generator** (Tools → Block Generator, Walkridge Pro): custom blocks without writing PHP.
-- **Seeded layouts**: `wr_demo_layouts` versions re-seed pages safely and repair encoded block comments from older saves.
+- **Opt-in demo content**: activating the theme changes nothing on the site. Demo pages and tours are added as drafts when an administrator asks for them, and existing pages are never replaced. Encoded block comments from older saves are repaired as the page renders.
 </details>
 
 <details open>
@@ -92,13 +92,13 @@ Home Hero (stats, path cards, marquee), Page Intro, Info Strip, About Split, Pat
 
 - Blade templates for shop, product, cart, checkout, and My Account under [`woocommerce/`](woocommerce/) with the theme's tokens on Woo blocks.
 - Sticky mobile **Book** bar on tours; refund policy block with dates and windows; payment marks with accessible names.
-- Five seeded concept products on a new install; WooCommerce is optional — the marketing site runs without it.
+- Five concept tours you can add as draft products; WooCommerce is optional — the marketing site runs without it.
 </details>
 
 <details open>
 <summary><strong>Theme Settings and Customizer</strong></summary>
 
-- **Appearance → Theme Settings**: brand, logo, phone, email, hours, header CTA, social links, light/dark default, demo badge, advanced tools (seed layouts) — 49 settings with a graphical front door ([`docs/THEME-SETTINGS.md`](docs/THEME-SETTINGS.md)).
+- **Appearance → Theme Settings**: brand, logo, phone, email, hours, header CTA, social links, light/dark default, demo badge, advanced tools (add demo content) — 49 settings with a graphical front door ([`docs/THEME-SETTINGS.md`](docs/THEME-SETTINGS.md)).
 - **Customizer**: identity fields buyers change first; native custom fields for concept pages ([`app/page-fields.php`](app/page-fields.php)) — no ACF.
 - **Forms**: contact and newsletter handlers via `admin-post` with optional AJAX, nonces, and sanitized input ([`app/forms.php`](app/forms.php)).
 </details>
@@ -125,7 +125,7 @@ Home Hero (stats, path cards, marquee), Page Intro, Info Strip, About Split, Pat
 
 **Request.** WordPress resolves the template; `functions.php` boots Acorn and loads `app/*.php` (blocks, block options, Theme Settings, Customizer, page fields, forms, shop helpers, updater, marketplace chrome). Blade views and WooCommerce overrides render with `{{ }}` escaping; every block renders server-side; Vite's manifest maps hashed assets.
 
-**Content.** Tours are WooCommerce products. Page copy is Gutenberg blocks seeded by **Tools → Walkridge Blocks** (version-flagged, repair-aware). Identity is Theme Settings; concept pages use native custom fields.
+**Content.** Tours are WooCommerce products. Page copy is Gutenberg blocks. **Tools → Walkridge Blocks** adds the demo layouts as drafts. Identity is Theme Settings; concept pages use native custom fields.
 
 **Buyer tools.** The 22 blocks share inspector attributes and CSS class helpers so new blocks (or Block Generator output) inherit spacing, width, and tone options. Forms and SEO are native.
 
@@ -164,7 +164,7 @@ Design tokens: ink `#0c1218`, paper `#f7f1e3`, gold `#c4a35a` with text-safe gol
 
 1. **Sell the thing, don't describe it.** Making tours WooCommerce products from the start shaped every page toward "book this" instead of "read about this."
 2. **Light default is an accessibility decision.** The dark-overlay hero that tour themes love fails contrast constantly. Parchment first, dark as a toggle.
-3. **Block seeders need repair paths.** Encoded `<!-- wp:` comments and en-dashes from older saves broke layouts; the seeder now normalizes and repairs, and every seed is versioned.
+3. **Demo content has to be opt-in.** Seeding on activation replaced pages that were already there. Demo pages and tours are now drafts an administrator asks for. Encoded `<!-- wp:` comments and en-dashes from older saves are repaired at render time.
 4. **Shared inspector options pay off at block ten.** Spacing, width, and tone as one helper kept 22 blocks consistent and made the Block Generator possible.
 5. **Keep optional plugins optional.** Bookings and Field Map outside the zip kept the theme inside marketplace rules and the core product simple.
 6. **A compiled zip is the deliverable.** Buyers should never see `npm`. The build script, not the repo, is what ships.
@@ -176,8 +176,8 @@ Design tokens: ink `#0c1218`, paper `#f7f1e3`, gold `#c4a35a` with text-safe gol
 1. Unzip the outer pack. Upload the inner **`walkridge.zip`** via **Appearance → Themes → Add New → Upload Theme**. Keep the folder named `walkridge`.
 2. Optional: install WooCommerce and turn off **Coming soon**.
 3. **Appearance → Theme Settings** — brand, phone, email, hours, logo.
-4. Assign **Primary** and **Footer** menus; publish pages with slugs `tours`, `guides`, `area`, `contact`.
-5. **Theme Settings → Advanced** or **Tools → Walkridge Blocks** — seed the Gutenberg layouts.
+4. **Theme Settings → Advanced** or **Tools → Walkridge Blocks** — add the demo pages and tours as drafts. Edit and publish the ones you want.
+5. **Settings → Reading** — choose your Home page. Then assign **Primary** and **Footer** menus.
 
 Requirements: WordPress 6.6+, PHP 8.3+. No Composer or npm on the host. Full help: [`SUPPORT.md`](SUPPORT.md) · marketplace hub: [`docs/marketplace/`](docs/marketplace/).
 

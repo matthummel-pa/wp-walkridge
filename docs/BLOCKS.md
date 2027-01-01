@@ -2,7 +2,7 @@
 
 The main pages are built from blocks. Add the sample layouts from **Appearance → Theme Settings → Advanced** or **Tools → Walkridge Blocks**. Support index: [Walkridge support](../SUPPORT.md).
 
-If visitors see raw `<!-- wp:walkridge/...` comments, update to **1.7.2** and re-seed. See SUPPORT → Troubleshooting.
+If visitors see raw `<!-- wp:walkridge/...` comments, update to the latest version and clear your page cache. See SUPPORT → Troubleshooting.
 
 ## Category `walkridge`
 
@@ -29,7 +29,7 @@ If visitors see raw `<!-- wp:walkridge/...` comments, update to **1.7.2** and re
 | FAQ List | `walkridge/faq-list` | Contact |
 | Guide Roster | `walkridge/guide-roster` | Guides |
 
-## Seeded layouts
+## Demo layouts
 
 - **Home** — hero (paths, stats, marquee), info strip, about, pathways, three-day timeline, featured tours, what to expect, groups/gifts/ADA, book band, reviews, field notes
 - **Tours** — intro, info strip, full tour grid + compare, expect cards, book band
@@ -38,7 +38,7 @@ If visitors see raw `<!-- wp:walkridge/...` comments, update to **1.7.2** and re
 - **Contact** — intro, info strip, gifts/groups, contact desk, full FAQ, book band
 - **Refund Policy** — intro + Refund Policy block (windows and contact in the block sidebar)
 
-Empty concept pages are filled automatically. **Tools → Walkridge Blocks → Seed demo block layouts** overwrites those pages with the full restored copy.
+**Tools → Walkridge Blocks → Add demo pages and tours as drafts** creates these as new draft pages, plus five draft tours when WooCommerce is active. Pages you already have are never changed. To get a fresh copy of a layout, move the demo page to the trash and run it again.
 
 FAQ, roster, timeline, cards, and reviews use one line per entry with `|` columns.
 

@@ -10,7 +10,7 @@ The same settings as the Customizer, shown as visual cards:
 - Contact desk (phone, email, address, hours)
 - Header & booking (CTA + rails)
 - Footer & social
-- **Advanced settings** (collapsed): **default colour theme (light parchment is first-run; dark is optional)**, demo badge, author credit, gold accent override, Customizer deep links, block seeding, Update Theme
+- **Advanced settings** (collapsed): **default colour theme (light parchment is first-run; dark is optional)**, demo badge, author credit, gold accent override, Customizer deep links, demo content, Update Theme
 
 Saving here is the same as saving Identity in the Customizer. The two never fight.
 
@@ -26,6 +26,6 @@ The logo picker writes WordPress `custom_logo`. Clearing it returns the compass 
 
 Advanced → gold accent override (`wr_accent_color`) injects `--gold-500` / `--gold-600` when a valid hex is saved. Leave empty to keep the bundled slate/gold tokens.
 
-## Block seed
+## Demo content
 
-Advanced can seed concept page layouts after save. That overwrites Home, Tours, Guides, Area, Contact, and Refund Policy with Walkridge Gutenberg blocks. Use **Tools → Walkridge Blocks** for migrate-only runs.
+Advanced can add demo versions of Home, Tours, Guides, Area, Contact, and Refund Policy after save, plus five tours when WooCommerce is active. They are added as drafts, and pages you already have are not changed. **Tools → Walkridge Blocks** has the same button.

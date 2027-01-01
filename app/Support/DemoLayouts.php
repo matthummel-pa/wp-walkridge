@@ -353,7 +353,17 @@ class DemoLayouts
             return '';
         }
 
-        return self::comment('walkridge/page-intro', $intro)."\n\n".self::comment('walkridge/info-strip', []);
+        return self::pageIntro($intro)."\n\n".self::comment('walkridge/info-strip', []);
+    }
+
+    /**
+     * The page intro block on its own.
+     *
+     * @param  array{eyebrow?: string, heading?: string, intro?: string}  $intro
+     */
+    public static function pageIntro(array $intro): string
+    {
+        return self::comment('walkridge/page-intro', $intro);
     }
 
     private static function reviewsBlock(): string

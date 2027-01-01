@@ -62,7 +62,7 @@ npm run dev
 - Do not symlink `vendor/` from another worktree. Run `composer install` in this theme directory.
 - After Blade edits: `wp acorn view:clear --path="$HOME/wp" --allow-root`
 - SQLite drop-in must exist **before** `wp core install`. `bin/setup-wp.sh` copies `db.copy` and fills `{SQLITE_IMPLEMENTATION_FOLDER_PATH}` / `{SQLITE_PLUGIN}`.
-- Copy lives in Gutenberg (`the_content()`). Seed from Theme Settings → Advanced or Tools → Walkridge Blocks.
+- Copy lives in Gutenberg (`the_content()`). Demo pages and tours are opt-in drafts (Theme Settings → Advanced or Tools → Walkridge Blocks). Never create or edit content from activation, `init` or `admin_init`.
 - Demo phones are `555`; demo email is `@walkridge.test`.
 
 ### Packaging

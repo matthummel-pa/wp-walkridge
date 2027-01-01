@@ -3,20 +3,94 @@
 namespace App\Support;
 
 /**
- * Migrates legacy wr_page_* post meta into Walkridge Gutenberg blocks,
- * and seeds demo page layouts.
+ * Creates the opt-in demo pages, moves legacy wr_page_* post meta into
+ * Walkridge blocks, and normalizes block markup for rendering.
+ *
+ * Nothing here runs on its own. Every write starts from a button an
+ * administrator clicks, and no method replaces content a page already has.
  */
 class BlockMigration
 {
-    private const MIGRATED_KEY = 'wr_block_migration_v1';
+    /**
+     * Post meta that marks a page as demo content. Its value is the layout key.
+     */
+    public const DEMO_META = '_wr_demo_page';
 
     /**
-     * @return array{migrated: int, skipped: int, errors: list<string>}
+     * Add the demo layouts as new pages. Existing pages are never edited,
+     * published or replaced.
+     *
+     * A layout is skipped when its demo page already exists, or when the page at
+     * that address already uses Walkridge blocks.
+     *
+     * @param  string  $status  'draft', or 'publish' for a throwaway dev site.
+     * @return int Pages created.
+     */
+    public static function createDemoPages(string $status = 'draft'): int
+    {
+        $pages = [
+            'home' => __('Home', 'walkridge'),
+            'tours' => __('Tours', 'walkridge'),
+            'guides' => __('Our Guides', 'walkridge'),
+            'area' => __('The Area', 'walkridge'),
+            'contact' => __('Contact', 'walkridge'),
+            'refund-policy' => __('Refund Policy', 'walkridge'),
+        ];
+        $created = 0;
+
+        foreach ($pages as $key => $title) {
+            if (self::demoPageExists($key)) {
+                continue;
+            }
+
+            $content = DemoLayouts::forSlug($key, PageFields::defaultsForSlug($key));
+            $id = self::withoutKses(static fn () => wp_insert_post([
+                'post_type' => 'page',
+                'post_status' => $status === 'publish' ? 'publish' : 'draft',
+                'post_title' => $title,
+                // WordPress leaves draft slugs as they are, even when a live page has
+                // the same one. Ask for the slug a published page would get instead.
+                'post_name' => wp_unique_post_slug($key, 0, 'publish', 'page', 0),
+                'post_content' => wp_slash($content),
+                'meta_input' => [self::DEMO_META => $key],
+            ], true));
+
+            if (! is_wp_error($id) && $id > 0) {
+                $created++;
+            }
+        }
+
+        return $created;
+    }
+
+    private static function demoPageExists(string $key): bool
+    {
+        $frontId = $key === 'home' ? (int) get_option('page_on_front') : 0;
+        $page = $frontId > 0 ? get_post($frontId) : get_page_by_path($key);
+        if ($page instanceof \WP_Post && str_contains($page->post_content, '<!-- wp:walkridge/')) {
+            return true;
+        }
+
+        // 'any' leaves out the trash, so a demo page someone threw away can be made again.
+        return get_posts([
+            'post_type' => 'page',
+            'post_status' => 'any',
+            'posts_per_page' => 1,
+            'fields' => 'ids',
+            'meta_key' => self::DEMO_META,
+            'meta_value' => $key,
+        ]) !== [];
+    }
+
+    /**
+     * Move leftover page fields into a page intro block. Only touches pages that
+     * have those fields and no content yet. The old fields stay in place.
+     *
+     * @return array{migrated: int, skipped: int}
      */
     public static function migrateAll(): array
     {
-        $done = (array) get_option(self::MIGRATED_KEY, []);
-        $results = ['migrated' => 0, 'skipped' => 0, 'errors' => []];
+        $results = ['migrated' => 0, 'skipped' => 0];
 
         $pages = get_posts([
             'post_type' => 'page',
@@ -26,21 +100,8 @@ class BlockMigration
         ]);
 
         foreach ($pages as $postId) {
-            if (in_array((int) $postId, $done, true)) {
-                $results['skipped']++;
-
-                continue;
-            }
-
-            if (self::migrate((int) $postId)) {
-                $done[] = (int) $postId;
-                $results['migrated']++;
-            } else {
-                $results['skipped']++;
-            }
+            $results[self::migrate((int) $postId) ? 'migrated' : 'skipped']++;
         }
-
-        update_option(self::MIGRATED_KEY, $done, false);
 
         return $results;
     }
@@ -48,177 +109,21 @@ class BlockMigration
     public static function migrate(int $postId): bool
     {
         $post = get_post($postId);
-        if (! $post || $post->post_type !== 'page') {
+        if (! $post instanceof \WP_Post || $post->post_type !== 'page' || trim($post->post_content) !== '') {
             return false;
         }
 
-        $slug = (string) $post->post_name;
-        $content = (string) $post->post_content;
-        $defaults = PageFields::defaultsForSlug($slug);
-        $eyebrow = PageFields::meta($postId, PageFields::EYEBROW, $defaults['eyebrow']);
-        $heading = PageFields::meta($postId, PageFields::HEADING, $defaults['heading']);
-        $intro = PageFields::meta($postId, PageFields::INTRO, $defaults['intro']);
-        $changed = false;
-
-        if (! str_contains($content, '<!-- wp:walkridge/')) {
-            if ($eyebrow === '' && $heading === '' && $intro === '' && $slug !== 'front-page' && $slug !== 'home') {
-                if (! in_array($slug, ['tours', 'guides', 'area', 'contact', 'refund-policy'], true)) {
-                    self::deleteLegacyPageMeta($postId);
-
-                    return false;
-                }
-            }
-            $content = DemoLayouts::forSlug($slug, [
-                'eyebrow' => $eyebrow,
-                'heading' => $heading,
-                'intro' => $intro,
-            ]);
-            $changed = $content !== '';
-        } elseif ($slug === 'refund-policy' && ! str_contains($content, 'walkridge/refund-policy')) {
-            $content = DemoLayouts::forSlug('refund-policy', [
-                'eyebrow' => $eyebrow,
-                'heading' => $heading,
-                'intro' => $intro,
-            ]);
-            $changed = true;
-        }
-
-        if ($changed) {
-            self::updatePostContent($postId, $content);
-            self::markMigrated($postId);
-        }
-
-        self::deleteLegacyPageMeta($postId);
-
-        return $changed;
-    }
-
-    public static function deleteLegacyPageMeta(int $postId): void
-    {
-        foreach ([
-            PageFields::EYEBROW,
-            PageFields::HEADING,
-            PageFields::INTRO,
-            'rp_effective_date',
-            'rp_store_name',
-            'rp_store_url',
-            'rp_contact_email',
-            'rp_refund_window_days',
-            'rp_resolution_days',
-            'rp_duplicate_days',
-            'rp_response_days',
-            'rp_payment_days_min',
-            'rp_payment_days_max',
-        ] as $key) {
-            delete_post_meta($postId, $key);
-        }
-    }
-
-    public static function markMigrated(int $postId): void
-    {
-        $done = (array) get_option(self::MIGRATED_KEY, []);
-        $done[] = $postId;
-        update_option(self::MIGRATED_KEY, array_values(array_unique($done)), false);
-    }
-
-    public static function resetMigrationRecord(): void
-    {
-        delete_option(self::MIGRATED_KEY);
-    }
-
-    /**
-     * @return array{updated: int}
-     */
-    public static function seedDemoPages(): array
-    {
-        $map = [
-            'tours' => 'tours',
-            'guides' => 'guides',
-            'area' => 'area',
-            'contact' => 'contact',
-            'refund-policy' => 'refund-policy',
+        $intro = [
+            'eyebrow' => PageFields::meta($postId, PageFields::EYEBROW),
+            'heading' => PageFields::meta($postId, PageFields::HEADING),
+            'intro' => PageFields::meta($postId, PageFields::INTRO),
         ];
-        $updated = 0;
-
-        $frontId = (int) get_option('page_on_front');
-        if ($frontId <= 0) {
-            $home = get_page_by_path('home');
-            if ($home instanceof \WP_Post) {
-                $frontId = (int) $home->ID;
-            }
-        }
-        if ($frontId > 0) {
-            self::updatePostContent($frontId, DemoLayouts::forSlug('home'));
-            self::markMigrated($frontId);
-            self::deleteLegacyPageMeta($frontId);
-            $updated++;
+        if (implode('', $intro) === '') {
+            return false;
         }
 
-        foreach ($map as $slug => $key) {
-            $page = get_page_by_path($slug);
-            if (! $page) {
-                continue;
-            }
-            $defaults = PageFields::defaultsForSlug($key);
-            self::updatePostContent((int) $page->ID, DemoLayouts::forSlug($key, $defaults));
-            self::markMigrated((int) $page->ID);
-            self::deleteLegacyPageMeta((int) $page->ID);
-            $updated++;
-        }
-
-        return ['updated' => $updated];
-    }
-
-    /**
-     * Restore Gutenberg comments that wp_kses encoded as visible `&lt;!-- wp:` text,
-     * and re-serialize so HTML inside JSON is `\u003c` (kses-safe).
-     *
-     * @return array{repaired: int, reseeded: int}
-     */
-    public static function repairEscapedBlockComments(): array
-    {
-        $pages = get_posts([
-            'post_type' => ['page', 'post', 'product'],
-            'post_status' => 'any',
-            'posts_per_page' => -1,
-        ]);
-        $repaired = 0;
-        $reseeded = 0;
-        $concept = ['home', 'tours', 'guides', 'area', 'contact', 'refund-policy'];
-
-        foreach ($pages as $post) {
-            if (! $post instanceof \WP_Post) {
-                continue;
-            }
-            $content = (string) $post->post_content;
-            if (! self::contentNeedsBlockRepair($content)) {
-                continue;
-            }
-
-            $slug = (string) $post->post_name;
-            $frontId = (int) get_option('page_on_front');
-            $isHome = ((int) $post->ID === $frontId) || $slug === 'home';
-            $normalized = self::normalizeBlockMarkup($content);
-            $stillBroken = self::contentNeedsBlockRepair($normalized)
-                || ! str_contains($normalized, '<!-- wp:');
-
-            if ($stillBroken && ($isHome || in_array($slug, $concept, true))) {
-                $layout = $isHome ? 'home' : $slug;
-                $defaults = PageFields::defaultsForSlug($layout);
-                self::updatePostContent((int) $post->ID, DemoLayouts::forSlug($layout, $defaults));
-                self::markMigrated((int) $post->ID);
-                $reseeded++;
-
-                continue;
-            }
-
-            if ($normalized !== $content) {
-                self::updatePostContent((int) $post->ID, $normalized);
-                $repaired++;
-            }
-        }
-
-        return ['repaired' => $repaired, 'reseeded' => $reseeded];
+        // Only the page's own words. No demo sections.
+        return self::updatePostContent($postId, DemoLayouts::pageIntro($intro));
     }
 
     public static function contentNeedsBlockRepair(string $content): bool
@@ -277,32 +182,31 @@ class BlockMigration
     }
 
     /**
-     * Persist Gutenberg markup without kses encoding `<!-- wp:` comments,
-     * and wp_slash so JSON `\n` / `\u003c` survive wp_unslash on save.
+     * Save block markup with wp_slash, so JSON `\n` / `\u003c` survive the
+     * wp_unslash WordPress runs on save.
      */
-    public static function updatePostContent(int $postId, string $content): void
+    private static function updatePostContent(int $postId, string $content): bool
     {
-        $removed = false;
-        if (function_exists('kses_remove_filters')) {
-            kses_remove_filters();
-            $removed = true;
-        }
-
-        wp_update_post([
+        $result = self::withoutKses(static fn () => wp_update_post([
             'ID' => $postId,
             'post_content' => wp_slash($content),
-        ]);
+        ], true));
 
-        if ($removed && function_exists('kses_init_filters')) {
-            kses_init_filters();
-        }
+        return ! is_wp_error($result) && $result > 0;
     }
 
     /**
-     * @param  array{eyebrow?: string, heading?: string, intro?: string}  $intro
+     * Run a save without kses, which would encode the theme's `<!-- wp:` comments.
+     * kses_init() then puts back the filters the current user should have.
      */
-    public static function buildContentForSlug(string $slug, array $intro): string
+    private static function withoutKses(callable $save): mixed
     {
-        return DemoLayouts::forSlug($slug, $intro);
+        kses_remove_filters();
+
+        try {
+            return $save();
+        } finally {
+            kses_init();
+        }
     }
 }
