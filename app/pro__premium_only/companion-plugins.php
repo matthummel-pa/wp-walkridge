@@ -36,7 +36,7 @@ function wr_pro_plugins(): array
         ],
         'walkridge-field-map' => [
             'name' => __('Walkridge Field Map', 'walkridge'),
-            'description' => __('Interactive battlefield map with monument search for your area page.', 'walkridge'),
+            'description' => __('Interactive map of your stops, with a pin editor, a list guests can search and a printable route.', 'walkridge'),
             'needs_woo' => false,
         ],
     ];

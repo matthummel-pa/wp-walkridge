@@ -771,6 +771,8 @@ body.admin-bar .mobile-nav{ top: calc(var(--header-h) + 32px); }
   --wr-map-icon-ring: color-mix(in srgb, var(--brick, #d36a3a) 42%, transparent);
 }
 .wr-area-map--stack{ grid-template-columns:1fr; }
+/* [wr_field_map] used straight on a page, outside any block */
+main > .wrfm{ max-width:var(--maxw); margin:2rem auto; padding-inline:var(--gutter); }
 @media (min-width:900px){
   .wr-area-map--split-flip{
     grid-template-columns:0.9fr 1.1fr;

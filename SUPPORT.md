@@ -118,10 +118,26 @@ Turn off WooCommerce **Coming soon** mode. Demo prices are fiction. Checkout on 
 Pro adds three things to the free theme:
 
 - **Walkridge Bookings**: date and time slots for WooCommerce tours
-- **Walkridge Field Map**: an interactive map for the Area page
+- **Walkridge Field Map**: an interactive map of your stops, with a list guests can search
 - **Block Generator** (Tools → Block Generator): custom blocks without writing PHP
 
 After you activate your license, go to **Appearance → Pro Plugins** to install Bookings and Field Map. Bookings needs WooCommerce. Both are separate plugins, so they stay installed if you change themes.
+
+### Set up Field Map
+
+1. Go to **Tools → Field Map**. A new map starts empty. **Load Gettysburg sample** gives you 11 pins to look at.
+2. Find an address, or move the map, then choose **Add pin at map center**. Drag the pin to adjust it.
+3. Give it a name. Description, category and link are optional. Pins with the same category share a color, and guests can filter by category.
+4. Choose **Save map**. Nothing changes on your site before that.
+5. Show it with the **Area Map** block (map type: Interactive Field Map plugin) or `[wr_field_map]` on any page.
+
+Shortcode options: `height="480px"`, `category="Parking"`, `heading="no"`, `list="no"`, and `lat`, `lng` and `zoom` to open on one spot.
+
+Guests can add places to **My stops**, open the route in Google Maps, and print the list or save it as a PDF. The list stays in their own browser.
+
+Map images come from OpenStreetMap, so a visitor's browser contacts its servers when the map comes near the screen. The optional satellite view uses Esri. Address search in the editor uses Nominatim. Mention these in your privacy policy. OpenStreetMap's free tiles are meant for modest traffic; a busy site can switch to another provider with the `wrfm_tiles` filter.
+
+Updating from 1.x keeps your saved pins. A site that never saved a map keeps the Gettysburg pins it was already showing, as long as the plugin is active when you update. If it was switched off, choose **Load Gettysburg sample** to get them back. Your 1.x pins are also kept in the `wrfm_places_1x_backup` option.
 
 ---
 

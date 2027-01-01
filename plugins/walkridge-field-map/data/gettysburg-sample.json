@@ -1,0 +1,125 @@
+{
+ "places": [
+  {
+   "id": "lincoln-square",
+   "title": "Lincoln Square",
+   "blurb": "The civic heart of downtown Gettysburg, a few steps from the David Wills House.",
+   "category": "Downtown",
+   "link": "/tours/",
+   "linkLabel": "See tours",
+   "lat": 39.83092,
+   "lng": -77.23114,
+   "visible": true
+  },
+  {
+   "id": "david-wills-house",
+   "title": "David Wills House",
+   "blurb": "On the square, where Lincoln finished the Gettysburg Address the night before the cemetery dedication.",
+   "category": "Downtown",
+   "link": "/tours/",
+   "linkLabel": "See tours",
+   "lat": 39.83055,
+   "lng": -77.23095,
+   "visible": true
+  },
+  {
+   "id": "sample-office",
+   "title": "Sample ticket office",
+   "blurb": "Sample meeting point. Move this pin to your real office or check-in spot, or delete it.",
+   "category": "Meeting point",
+   "link": "/tours/",
+   "linkLabel": "See tours",
+   "lat": 39.8292,
+   "lng": -77.2314,
+   "visible": true
+  },
+  {
+   "id": "national-cemetery",
+   "title": "Soldiers' National Cemetery",
+   "blurb": "South of the square. The dedication ground of the Address, on the rise that became Cemetery Hill.",
+   "category": "Ridge",
+   "link": "/tours/",
+   "linkLabel": "See tours",
+   "lat": 39.82155,
+   "lng": -77.23135,
+   "visible": true
+  },
+  {
+   "id": "mcpherson-ridge",
+   "title": "McPherson Ridge",
+   "blurb": "Northwest of town. First-day ground: the opening fight on July 1, walked on the Highlights tour.",
+   "category": "Ridge",
+   "link": "/tours/",
+   "linkLabel": "See tours",
+   "lat": 39.8385,
+   "lng": -77.2508,
+   "visible": true
+  },
+  {
+   "id": "seminary-ridge",
+   "title": "Seminary Ridge",
+   "blurb": "The long western ridge. Confederate line after July 1, marked by the seminary cupola.",
+   "category": "Ridge",
+   "link": "/tours/",
+   "linkLabel": "See tours",
+   "lat": 39.8198,
+   "lng": -77.2448,
+   "visible": true
+  },
+  {
+   "id": "cemetery-ridge",
+   "title": "Cemetery Ridge",
+   "blurb": "The Union fishhook. Walking tours cross this ridge to tie all three days into one story.",
+   "category": "Ridge",
+   "link": "/tours/",
+   "linkLabel": "See tours",
+   "lat": 39.8138,
+   "lng": -77.2348,
+   "visible": true
+  },
+  {
+   "id": "high-water-mark",
+   "title": "High Water Mark",
+   "blurb": "The Copse of Trees on Cemetery Ridge — the farthest reach of Pickett's Charge on July 3.",
+   "category": "Ridge",
+   "link": "/tours/",
+   "linkLabel": "See tours",
+   "lat": 39.81248,
+   "lng": -77.23555,
+   "visible": true
+  },
+  {
+   "id": "devils-den",
+   "title": "Devil's Den",
+   "blurb": "Jumbled boulders at the south end of the field. Close fighting on July 2, walked on the hike.",
+   "category": "Hike ground",
+   "link": "/tours/",
+   "linkLabel": "See tours",
+   "lat": 39.7915,
+   "lng": -77.2424,
+   "visible": true
+  },
+  {
+   "id": "little-round-top",
+   "title": "Little Round Top",
+   "blurb": "The rocky hill Union forces fought to hold on July 2. The hike climbs this ground.",
+   "category": "Hill",
+   "link": "/tours/",
+   "linkLabel": "See tours",
+   "lat": 39.7914,
+   "lng": -77.237,
+   "visible": true
+  },
+  {
+   "id": "big-round-top",
+   "title": "Big Round Top",
+   "blurb": "The wooded height just south of Little Round Top, commanding the southern end of the field.",
+   "category": "Hill",
+   "link": "/tours/",
+   "linkLabel": "See tours",
+   "lat": 39.7872,
+   "lng": -77.2378,
+   "visible": true
+  }
+ ]
+}

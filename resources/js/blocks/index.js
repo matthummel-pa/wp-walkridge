@@ -1280,7 +1280,7 @@ registerBlockType('walkridge/area-map', {
                 { label: __('Interactive Field Map plugin', 'walkridge'), value: 'field-map' },
               ],
               onChange: (v) => s({ variant: v }),
-              help: __('Embed builds OpenStreetMap from Location (coordinates or ZIP). A custom iframe URL overrides that. Field Map needs the Walkridge Field Map plugin.', 'walkridge'),
+              help: __('Embed builds OpenStreetMap from Location (coordinates or ZIP). A custom iframe URL overrides that. Field Map needs the Walkridge Field Map plugin, shows the pins from Tools → Field Map, and always uses the full width.', 'walkridge'),
             }),
             el(RangeControl, {
               label: __('Map height (px)', 'walkridge'),

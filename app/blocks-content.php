@@ -313,6 +313,10 @@ function wr_render_area_map(array $attrs): string
     if (! in_array($layout, ['split', 'split-flip', 'stack'], true)) {
         $layout = 'split';
     }
+    // Field Map brings its own list of places, so it needs the full width.
+    if ($variant === 'field-map' && shortcode_exists('wr_field_map')) {
+        $layout = 'stack';
+    }
     $tone = sanitize_key((string) ($attrs['iconTone'] ?? 'gold'));
     if (! in_array($tone, ['gold', 'lantern', 'parchment', 'brick'], true)) {
         $tone = 'gold';
@@ -333,15 +337,17 @@ function wr_render_area_map(array $attrs): string
 
     echo '<div class="wr-area-map__stage">';
     if ($variant === 'field-map' && shortcode_exists('wr_field_map')) {
-        $shortcode = sprintf(
-            '[wr_field_map height="%spx" lat="%s" lng="%s" zoom="%s"]',
-            esc_attr((string) $height),
+        // The block's default location is Gettysburg. Pass it on only when someone set their
+        // own, so the map otherwise opens on the pins from Tools → Field Map.
+        $location = [$point['lat'], $point['lng']] === [39.83092, -77.23114] ? '' : sprintf(
+            ' lat="%s" lng="%s" zoom="%s"',
             esc_attr((string) $point['lat']),
             esc_attr((string) $point['lng']),
             esc_attr((string) $zoom)
         );
+        $shortcode = sprintf('[wr_field_map heading="no" height="%spx"%s]', esc_attr((string) $height), $location);
         // The plugin escapes its own template. wp_kses_post() would strip the search box.
-        echo do_shortcode($shortcode); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in walkridge-field-map/templates/map-section.php
+        echo do_shortcode($shortcode); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in walkridge-field-map/templates/map.php
     } elseif ($variant === 'embed') {
         $embed = wr_area_map_embed_url($attrs, $point, $zoom);
         echo '<div class="wr-area-map__frame">';

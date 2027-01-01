@@ -19,7 +19,7 @@ Area page — meeting points, office hours, and a Gettysburg location map.
 
 ## Images and media
 
-Static: downtown / cannon / wentz or a custom upload, plus pin left/top %. Embed: coordinates, ZIP, or optional iframe URL. Field Map: Walkridge Field Map plugin; lat/lng/zoom are passed through.
+Static: downtown / cannon / wentz or a custom upload, plus pin left/top %. Embed: coordinates, ZIP, or optional iframe URL. Field Map: shows the pins from Tools → Field Map, always full width. It opens on all pins unless you change Location.
 
 ## Do not
 

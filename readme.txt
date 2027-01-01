@@ -34,7 +34,7 @@ Screenshots: docs/marketplace/screenshots/ in the git repo. Fiction: 555 phones,
 * Self-hosted fonts (Archivo Black, Atkinson Hyperlegible, IBM Plex Mono — SIL OFL)
 * Self-hosted Wikimedia / public-domain Gettysburg imagery in `public/images/`
 * Translation-ready (`walkridge`)
-* Walkridge Pro: Bookings (WooCommerce tour slots), Field Map (interactive battlefield map) and Block Generator
+* Walkridge Pro: Bookings (WooCommerce tour slots), Field Map (interactive map of your stops) and Block Generator
 
 = WordPress.org note =
 
