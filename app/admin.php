@@ -327,7 +327,7 @@ add_action('admin_post_wr_save_github_settings', function (): void {
 
 add_action('wp_ajax_wr_update_from_github_release', function (): void {
     check_ajax_referer('wr_github_update', 'nonce');
-    if (! current_user_can('manage_options') || ! wr_show_github_updater()) {
+    if (! current_user_can('update_themes') || ! current_user_can('install_themes') || ! wr_show_github_updater()) {
         wp_send_json_error('Unauthorized');
     }
 
@@ -349,7 +349,7 @@ add_action('wp_ajax_wr_update_from_github_release', function (): void {
 
 add_action('wp_ajax_wr_update_from_github', function (): void {
     check_ajax_referer('wr_github_update', 'nonce');
-    if (! current_user_can('manage_options') || ! wr_show_github_updater()) {
+    if (! current_user_can('update_themes') || ! current_user_can('install_themes') || ! wr_show_github_updater()) {
         wp_send_json_error('Unauthorized');
     }
 
@@ -382,7 +382,7 @@ add_action('wp_ajax_wr_update_from_github', function (): void {
 
 add_action('wp_ajax_wr_install_zip', function (): void {
     check_ajax_referer('wr_github_update', 'nonce');
-    if (! current_user_can('manage_options') || ! wr_show_github_updater()) {
+    if (! current_user_can('update_themes') || ! current_user_can('install_themes') || ! wr_show_github_updater()) {
         wp_send_json_error('Unauthorized');
     }
 

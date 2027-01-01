@@ -35,7 +35,10 @@ final class WRB_Native_Engine implements WRB_Engine_Interface
         $raw = $this->db->get_slots_by_month($product_id, $year_month);
         $out = [];
         foreach ($raw as $date => $slots) {
-            $out[$date] = array_map([$this, 'format_slot'], $slots);
+            $slots = array_filter($slots, [WRB_DB::class, 'is_upcoming']);
+            if ($slots) {
+                $out[$date] = array_map([$this, 'format_slot'], array_values($slots));
+            }
         }
 
         return $out;

@@ -35,6 +35,7 @@ final class WRB_Emails
             }
             $tickets[] = [
                 'ticket' => $ticket,
+                'status' => $order->is_paid() ? 'confirmed' : ($order->has_status(['cancelled', 'failed', 'refunded']) ? 'cancelled' : 'pending'),
                 'tour' => $item->get_name(),
                 'date' => (string) $item->get_meta('_wrb_slot_date', true),
                 'time' => (string) $item->get_meta('_wrb_slot_time', true),
@@ -96,7 +97,7 @@ final class WRB_Emails
           <table style="width:100%;border-collapse:collapse;margin-bottom:18px;background:#07111c;color:#f7f1e3;border-radius:4px;overflow:hidden;">
             <tr>
               <td style="padding:14px 18px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#e0be72;border-bottom:1px solid rgba(224,177,90,.2);" colspan="2">
-                <?php esc_html_e('Booking confirmed', 'wr-bookings'); ?>
+                <?php echo esc_html(WRB_Checkout::status_label($t['status'])); ?>
               </td>
             </tr>
             <tr>

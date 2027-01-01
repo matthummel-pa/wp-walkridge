@@ -190,7 +190,7 @@
     const header = state.config ? `
       <div class="hgb-widget-header">
         <div class="hgb-widget-meta">
-          ${state.config.duration ? `<span>${state.config.duration}</span>` : ''}
+          ${state.config.duration ? `<span>${escHtml(state.config.duration)}</span>` : ''}
           ${state.config.meeting_point ? `<span>${escHtml(state.config.meeting_point)}</span>` : ''}
         </div>
         <div class="hgb-steps">${stepDots}</div>
@@ -350,7 +350,7 @@
   function buildReviewStep() {
     const priceInfo = calcPrice();
     const pricing   = state.config.pricing;
-    const policy    = cfg.cancellationPolicy || 'Full refund 24+ hours before tour.';
+    const policy    = cfg.cancellationPolicy || '';
 
     const partyLines = [
       state.adults   > 0 ? `${state.adults}   adult${state.adults>1?'s':''}   × ${formatPrice(pricing.adult)}`   : '',
@@ -411,7 +411,6 @@
 
         <div class="hgb-trust-row">
           <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> Secure checkout</span>
-          <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Free cancellation 24 h</span>
         </div>
 
         <div class="hgb-step-nav hgb-step-nav--submit">
@@ -421,7 +420,7 @@
             ${priceInfo.isDeposit ? `Pay deposit ${formatPrice(priceInfo.deposit)}` : `Book &amp; pay ${formatPrice(priceInfo.full)}`}
           </button>
         </div>
-        <p class="hgb-policy-note">${policy}</p>
+        ${policy ? `<p class="hgb-policy-note">${escHtml(policy)}</p>` : ''}
       </div>`;
   }
 
@@ -651,11 +650,11 @@
           <th></th>
         </tr></thead><tbody>
         ${d.data.slots.map(s => `<tr>
-          <td style="padding:4px 8px;">${s.date}</td>
-          <td style="padding:4px 8px;">${s.time}</td>
+          <td style="padding:4px 8px;">${escHtml(s.date)}</td>
+          <td style="padding:4px 8px;">${escHtml(s.time)}</td>
           <td style="padding:4px 8px;text-align:center;">${s.capacity}</td>
           <td style="padding:4px 8px;text-align:center;">${s.booked}</td>
-          <td style="padding:4px 8px;">${s.status}</td>
+          <td style="padding:4px 8px;">${escHtml(s.status)}</td>
           <td style="padding:4px 8px;">
             ${s.booked === 0 ? `<button type="button" class="button button-small" data-delete-slot="${s.id}" style="color:#a00;">Delete</button>` : ''}
           </td>

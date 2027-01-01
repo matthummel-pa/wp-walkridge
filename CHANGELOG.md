@@ -21,6 +21,30 @@ Activating the theme no longer adds, replaces or publishes anything.
 - Fixed: an empty space at the start of the WooCommerce tour grid
 - New screenshots, and the README and support guide now cover Free and Pro
 
+Walkridge Bookings 1.1.0
+
+- Security: tours could be added to the cart with no slot, a wrong or past slot, zero or negative guests, or more guests than seats. Every route into the cart now uses one check, and the cart is checked again before payment
+- Seats are reserved in one step before payment, so two guests can't buy the last one
+- Bookings made through the Checkout block are now saved and take seats
+- Failed orders give their seats back. Retrying the payment takes them again, or stops before the guest is charged if they were resold. A payment already under way when that happens gets an "Over capacity" note
+- Seat counts are corrected once when you update
+- Tickets and emails say "awaiting payment" until the order is paid
+- The cancellation policy you set now shows in the booking widget, which used to promise "Full refund 24+ hours" on every site
+- Shop managers can save booking settings
+- Removed the placeholder bridges for YITH, Tyche, Amelia and WooCommerce Bookings. They hid your dates and never saved bookings
+- Shop buttons on bookable tours say "Choose a date" and open the tour page
+- Draft tours no longer show in the public booking API
+
+Walkridge Field Map 1.0.1
+
+- The monument search box shows again in the Area Map block
+- Removed stray template comments from the page; map height accepts only plain CSS lengths
+
+Theme permissions and releases
+
+- The GitHub installers need the update and install themes permissions
+- Release workflow actions are pinned to exact commits
+
 ## 1.7.2 — 2026-09-21
 
 Live WCAG 2.2 + light-theme UX pass (local theme only).
