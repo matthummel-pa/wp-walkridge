@@ -45,6 +45,7 @@
     let monuments = [];
     let stops = data.stops ? readStops().map((s) => byId.get(s.id) || s) : [];
     let opener = null; // what opened the popup on show
+    let lastPick = 0;
     let nextOpener = null; // the same for the popup about to show
 
     const say = (message) => { if ($('status')) $('status').textContent = message; };
@@ -187,7 +188,9 @@
       if (!map || !marker) return;
       map.closePopup(); // picking an open place again shows it from the start: focus, pan and scroll
       nextOpener = from || null;
-      const show = () => marker.openPopup();
+      const pick = ++lastPick;
+      // Zooming to a clustered monument takes a moment. Skip it if the guest has picked something else since.
+      const show = () => { if (pick === lastPick) marker.openPopup(); };
       if (monumentLayer && monumentLayer.hasLayer(marker)) {
         monumentLayer.zoomToShowLayer(marker, show);
       } else {
