@@ -30,8 +30,15 @@ final class WRB_Cart
     {
         // Attach booking data when added to cart.
         add_filter('woocommerce_add_cart_item_data', [$this, 'add_cart_item_data'], 10, 3);
-        // Validate availability.
-        add_filter('woocommerce_add_to_cart_validation', [$this, 'validate_add_to_cart'], 20, 5);
+        // Validate the slot and party before anything is added, and again before payment.
+        add_filter('woocommerce_add_to_cart_validation', [$this, 'validate_add_to_cart'], 20, 2);
+        add_action('woocommerce_check_cart_items', [$this, 'recheck_cart']);
+        // One booking per cart line. The party size lives in the booking data.
+        add_filter('woocommerce_is_sold_individually', [$this, 'sold_individually'], 10, 2);
+        // Shop buttons can't pick a date, so send them to the product page.
+        add_filter('woocommerce_product_supports', [$this, 'disable_ajax_button'], 10, 3);
+        add_filter('woocommerce_product_add_to_cart_url', [$this, 'button_url'], 10, 2);
+        add_filter('woocommerce_product_add_to_cart_text', [$this, 'button_text'], 10, 2);
         // Re-price the cart item.
         add_action('woocommerce_before_calculate_totals', [$this, 'set_cart_item_price'], 20);
         // Display booking details in cart table.
@@ -40,8 +47,6 @@ final class WRB_Cart
         add_action('woocommerce_checkout_create_order_line_item', [$this, 'add_order_item_meta'], 10, 4);
         // Restore cart data from session.
         add_filter('woocommerce_get_cart_item_from_session', [$this, 'restore_cart_item'], 10, 2);
-        // Block duplicate bookings of the same slot.
-        add_filter('woocommerce_add_to_cart_validation', [$this, 'prevent_duplicate_slot'], 30, 3);
         // AJAX handler for widget "Add to cart".
         add_action('wp_ajax_wrb_add_to_cart', [$this, 'ajax_add_to_cart']);
         add_action('wp_ajax_nopriv_wrb_add_to_cart', [$this, 'ajax_add_to_cart']);
@@ -58,17 +63,17 @@ final class WRB_Cart
         if (! WRB_Product_Meta::is_bookable($product_id)) {
             return $cart_item_data;
         }
-        $slot_id = (int) ($_REQUEST['wrb_slot_id'] ?? 0);
-        $adults = (int) ($_REQUEST['wrb_adults'] ?? 1);
-        $children = (int) ($_REQUEST['wrb_children'] ?? 0);
-        $seniors = (int) ($_REQUEST['wrb_seniors'] ?? 0);
-        $requests = sanitize_textarea_field($_REQUEST['wrb_special_requests'] ?? '');
-
-        if ($slot_id <= 0 && ! isset($_REQUEST['wrb_skip_slot'])) {
-            return $cart_item_data;
+        // WC_Cart::add_to_cart() catches this and shows the message, so no caller can
+        // add a tour without a valid slot and party.
+        $request = self::booking_request($product_id);
+        if (is_wp_error($request)) {
+            throw new Exception(esc_html($request->get_error_message()));
         }
+        ['slot_id' => $slot_id, 'adults' => $adults, 'children' => $children, 'seniors' => $seniors] = $request;
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- WooCommerce's add-to-cart request; the widget's own AJAX call checks its nonce
+        $requests = sanitize_textarea_field(wp_unslash($_REQUEST['wrb_special_requests'] ?? ''));
 
-        $slot = $slot_id > 0 ? WRB_DB::instance()->get_slot($slot_id) : null;
+        $slot = WRB_DB::instance()->get_slot($slot_id);
 
         $pricing = WRB_Product_Meta::get_pricing($product_id);
         $full_total = ($adults * $pricing['adult'])
@@ -184,51 +189,135 @@ final class WRB_Cart
 
     /* ── Validation ──────────────────────────────────────────────────────── */
 
-    public function validate_add_to_cart(bool $passed, int $product_id, int $qty): bool
+    /**
+     * Read and check the booking in the current request.
+     *
+     * @return array{slot_id: int, adults: int, children: int, seniors: int}|WP_Error
+     */
+    private static function booking_request(int $product_id): array|WP_Error
     {
-        if (! WRB_Product_Meta::is_bookable($product_id)) {
-            return $passed;
+        $values = [];
+        foreach (['slot_id', 'adults', 'children', 'seniors'] as $key) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- validated as an integer on the next line; WooCommerce add-to-cart URLs carry no nonce
+            $raw = wp_unslash($_REQUEST['wrb_'.$key] ?? 0);
+            $value = filter_var($raw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+            if ($value === false) {
+                return new WP_Error('wrb_invalid', __('That party size is not valid.', 'wr-bookings'));
+            }
+            $values[$key] = $value;
         }
-        $slot_id = (int) ($_REQUEST['wrb_slot_id'] ?? 0);
-        if ($slot_id <= 0) {
-            return $passed; // widget not invoked — let through
-        }
-        $adults = (int) ($_REQUEST['wrb_adults'] ?? 1);
-        $children = (int) ($_REQUEST['wrb_children'] ?? 0);
-        $seniors = (int) ($_REQUEST['wrb_seniors'] ?? 0);
-        $total = $adults + $children + $seniors;
 
-        $check = wrb_engine()->check_capacity($slot_id, $total);
+        $check = self::check_booking($product_id, $values['slot_id'], $values['adults'] + $values['children'] + $values['seniors']);
         if (is_wp_error($check)) {
-            wc_add_notice($check->get_error_message(), 'error');
-
-            return false;
+            return $check;
         }
 
-        return $passed;
-    }
-
-    public function prevent_duplicate_slot(bool $passed, int $product_id, int $qty): bool
-    {
-        if (! $passed) {
-            return false;
-        }
-        $new_slot = (int) ($_REQUEST['wrb_slot_id'] ?? 0);
-        if (! $new_slot) {
-            return $passed;
-        }
-        foreach (WC()->cart->get_cart() as $item) {
-            if (! empty($item['hgb']) && (int) $item['hgb']['slot_id'] === $new_slot) {
-                wc_add_notice(
-                    __('This departure slot is already in your cart.', 'wr-bookings'),
-                    'notice'
-                );
-
-                return false;
+        foreach (WC()->cart ? WC()->cart->get_cart() : [] as $item) {
+            if ((int) ($item['hgb']['slot_id'] ?? 0) === $values['slot_id']) {
+                return new WP_Error('wrb_duplicate', __('This departure slot is already in your cart.', 'wr-bookings'));
             }
         }
 
-        return $passed;
+        return $values;
+    }
+
+    /** Whether this party can book this departure now. $held is seats the shopper already holds. */
+    private static function check_booking(int $product_id, int $slot_id, int $guests, int $held = 0): true|WP_Error
+    {
+        if ($slot_id < 1) {
+            return new WP_Error('wrb_no_slot', __('Please choose a date and time on the tour page first.', 'wr-bookings'));
+        }
+        if ($guests < 1) {
+            return new WP_Error('wrb_no_guests', __('Add at least one guest.', 'wr-bookings'));
+        }
+
+        $max = (int) get_post_meta($product_id, '_wrb_max_group', true);
+        if ($max > 0 && $guests > $max) {
+            /* translators: %d: largest group size */
+            return new WP_Error('wrb_max_group', sprintf(__('This tour takes groups of up to %d.', 'wr-bookings'), $max));
+        }
+
+        $slot = WRB_DB::instance()->get_slot($slot_id);
+        if (! $slot || (int) $slot->product_id !== $product_id || $slot->status !== 'active' || ! WRB_DB::is_upcoming($slot)) {
+            return new WP_Error('wrb_bad_slot', __('That departure is no longer available. Please choose another.', 'wr-bookings'));
+        }
+
+        return wrb_engine()->check_capacity($slot_id, max(0, $guests - $held));
+    }
+
+    /** Seats this shopper's own unfinished order already holds, so a retry isn't blocked by it. */
+    private static function seats_held(int $slot_id): int
+    {
+        $held = 0;
+        foreach (array_unique([(int) WC()->session?->get('order_awaiting_payment'), (int) WC()->session?->get('store_api_draft_order')]) as $order_id) {
+            foreach ($order_id ? wrb_engine()->get_bookings(['order_id' => $order_id, 'slot_id' => $slot_id]) : [] as $b) {
+                if (! in_array($b->status, ['cancelled', 'failed'], true)) {
+                    $held += (int) $b->adults + (int) $b->children + (int) $b->seniors;
+                }
+            }
+        }
+
+        return $held;
+    }
+
+    public function validate_add_to_cart($passed, $product_id): bool
+    {
+        if (! $passed || ! WRB_Product_Meta::is_bookable((int) $product_id)) {
+            return (bool) $passed;
+        }
+
+        $request = self::booking_request((int) $product_id);
+        if (is_wp_error($request)) {
+            wc_add_notice($request->get_error_message(), 'error');
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /** Runs on the cart page and before payment, in classic and block checkout. */
+    public function recheck_cart(): void
+    {
+        foreach (WC()->cart->get_cart() as $item) {
+            $product_id = (int) $item['product_id'];
+            if (! WRB_Product_Meta::is_bookable($product_id)) {
+                continue;
+            }
+
+            $b = $item['hgb'] ?? ['slot_id' => 0, 'adults' => 0, 'children' => 0, 'seniors' => 0];
+            $check = min($b['adults'], $b['children'], $b['seniors']) < 0
+                ? new WP_Error('wrb_invalid', __('That party size is not valid.', 'wr-bookings'))
+                : self::check_booking($product_id, (int) $b['slot_id'], $b['adults'] + $b['children'] + $b['seniors'], self::seats_held((int) $b['slot_id']));
+
+            if (is_wp_error($check)) {
+                wc_add_notice(
+                    /* translators: 1: tour name, 2: reason */
+                    sprintf(__('%1$s: %2$s Remove it from your cart to continue.', 'wr-bookings'), get_the_title($product_id), $check->get_error_message()),
+                    'error'
+                );
+            }
+        }
+    }
+
+    public function sold_individually($individually, $product): bool
+    {
+        return $individually || WRB_Product_Meta::is_bookable($product->get_id());
+    }
+
+    public function disable_ajax_button($supports, $feature, $product): bool
+    {
+        return $supports && ! ($feature === 'ajax_add_to_cart' && WRB_Product_Meta::is_bookable($product->get_id()));
+    }
+
+    public function button_url($url, $product): string
+    {
+        return WRB_Product_Meta::is_bookable($product->get_id()) ? $product->get_permalink() : $url;
+    }
+
+    public function button_text($text, $product): string
+    {
+        return WRB_Product_Meta::is_bookable($product->get_id()) ? __('Choose a date', 'wr-bookings') : $text;
     }
 
     /* ── Order item meta ─────────────────────────────────────────────────── */
@@ -258,23 +347,18 @@ final class WRB_Cart
     {
         check_ajax_referer('wrb_ajax', 'nonce');
 
-        $product_id = (int) ($_POST['product_id'] ?? 0);
-        $slot_id = (int) ($_POST['slot_id'] ?? 0);
-        $adults = max(0, (int) ($_POST['adults'] ?? 1));
-        $children = max(0, (int) ($_POST['children'] ?? 0));
-        $seniors = max(0, (int) ($_POST['seniors'] ?? 0));
-        $requests = sanitize_textarea_field($_POST['special_requests'] ?? '');
-
-        if (! $product_id || ($adults + $children + $seniors) < 1) {
+        $product_id = absint($_POST['product_id'] ?? 0);
+        if (! WRB_Product_Meta::is_bookable($product_id) || get_post_status($product_id) !== 'publish') {
             wp_send_json_error(['message' => __('Invalid booking data.', 'wr-bookings')]);
         }
 
-        // Inject into $_REQUEST so woocommerce_add_cart_item_data picks it up.
-        $_REQUEST['wrb_slot_id'] = $slot_id;
-        $_REQUEST['wrb_adults'] = $adults;
-        $_REQUEST['wrb_children'] = $children;
-        $_REQUEST['wrb_seniors'] = $seniors;
-        $_REQUEST['wrb_special_requests'] = $requests;
+        // Hand the widget's fields to the same checks every other add-to-cart path uses.
+        foreach (['slot_id', 'adults', 'children', 'seniors', 'special_requests'] as $key) {
+            $_REQUEST['wrb_'.$key] = $_POST[$key] ?? ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- validated in booking_request(), sanitized in add_cart_item_data()
+            if ($key !== 'special_requests' && $_REQUEST['wrb_'.$key] === '') {
+                $_REQUEST['wrb_'.$key] = 0;
+            }
+        }
 
         $ok = WC()->cart->add_to_cart($product_id, 1);
 

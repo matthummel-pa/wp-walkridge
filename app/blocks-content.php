@@ -340,7 +340,8 @@ function wr_render_area_map(array $attrs): string
             esc_attr((string) $point['lng']),
             esc_attr((string) $zoom)
         );
-        echo wp_kses_post(do_shortcode($shortcode));
+        // The plugin escapes its own template. wp_kses_post() would strip the search box.
+        echo do_shortcode($shortcode); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in walkridge-field-map/templates/map-section.php
     } elseif ($variant === 'embed') {
         $embed = wr_area_map_embed_url($attrs, $point, $zoom);
         echo '<div class="wr-area-map__frame">';

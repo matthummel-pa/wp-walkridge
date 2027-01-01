@@ -9,7 +9,8 @@
  *   $atts['zoom']    Optional OpenLayers zoom
  */
 defined('ABSPATH') || exit;
-$height = esc_attr($atts['height']);
+// Only a plain CSS length, so the shortcode can't inject other styles.
+$height = preg_match('/^\d{1,4}(px|vh|rem|%)$/', (string) $atts['height']) ? $atts['height'] : '620px';
 $extra_cls = esc_attr($atts['class']);
 $lat = isset($atts['lat']) ? esc_attr((string) $atts['lat']) : '';
 $lng = isset($atts['lng']) ? esc_attr((string) $atts['lng']) : '';
@@ -57,7 +58,6 @@ $zoom = isset($atts['zoom']) ? esc_attr((string) $atts['zoom']) : '';
     </div>
   </section>
 
-  {{-- Interactive field map --}}
   <section class="section section-alt" id="field-list">
     <div class="wrap">
       <div class="section-head reveal">
@@ -113,7 +113,6 @@ $zoom = isset($atts['zoom']) ? esc_attr((string) $atts['zoom']) : '';
 
 </div>
 
-{{-- Full-screen map overlay (opens when pins are clicked from prose text) --}}
 <div class="modal-overlay map-field-overlay" data-map-overlay hidden>
   <div class="modal-panel map-overlay-panel" role="dialog" aria-modal="true"
        aria-labelledby="mapOverlayTitle">
@@ -124,7 +123,7 @@ $zoom = isset($atts['zoom']) ? esc_attr((string) $atts['zoom']) : '';
     </div>
     <div class="map-overlay-body">
       <div class="diorama-stage" data-diorama data-diorama-mode="view"
-           style="min-height:<?php echo $height; ?>;"
+           style="min-height:<?php echo esc_attr($height); ?>;"
            aria-label="<?php esc_attr_e('Interactive OpenLayers map of Gettysburg', 'wr-field-map'); ?>">
       </div>
     </div>

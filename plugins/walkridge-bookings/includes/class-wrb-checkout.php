@@ -1,4 +1,7 @@
 <?php
+
+use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
+
 defined('ABSPATH') || exit;
 
 /**
@@ -26,7 +29,10 @@ final class WRB_Checkout
     private function hooks(): void
     {
         // Create booking records once WC order is created.
+        // The first is classic checkout, the second is the Checkout block. Both run before payment.
         add_action('woocommerce_checkout_order_created', [$this, 'create_bookings_for_order']);
+        add_action('woocommerce_store_api_checkout_order_processed', [$this, 'create_bookings_for_order']);
+        add_action('wrb_booking_over_capacity', [$this, 'note_over_capacity']);
         // Mirror order status → booking status.
         add_action('woocommerce_order_status_changed', [$this, 'sync_order_status'], 10, 4);
         // Confirm pending bookings when payment completes.
@@ -44,6 +50,16 @@ final class WRB_Checkout
     public function create_bookings_for_order(WC_Order $order): void
     {
         $engine = wrb_engine();
+        $created = [];
+        $balance_total = 0.0;
+
+        // A retried checkout rebuilds the order's items. Free the seats the old ones held.
+        foreach ($engine->get_bookings(['order_id' => $order->get_id(), 'limit' => 500]) as $old) {
+            $current = $order->get_item((int) $old->order_item_id);
+            if (! $current || (int) $current->get_meta('_wrb_booking_id', true) !== (int) $old->id) {
+                $engine->update_booking_status((int) $old->id, 'cancelled');
+            }
+        }
 
         foreach ($order->get_items() as $item_id => $item) {
             /** @var WC_Order_Item_Product $item */
@@ -52,8 +68,13 @@ final class WRB_Checkout
                 continue;
             }
 
+            $balance_total += (float) $item->get_meta('_wrb_balance_due', true);
+            if ($item->get_meta('_wrb_booking_id', true)) {
+                continue; // already booked by an earlier pass over this order
+            }
+
             $slot_id = (int) $item->get_meta('_wrb_slot_id', true);
-            $adults = (int) $item->get_meta('_wrb_adults', true) ?: 1;
+            $adults = (int) $item->get_meta('_wrb_adults', true);
             $children = (int) $item->get_meta('_wrb_children', true);
             $seniors = (int) $item->get_meta('_wrb_seniors', true);
             $requests = (string) $item->get_meta('_wrb_special_requests', true);
@@ -71,30 +92,65 @@ final class WRB_Checkout
                 'special_requests' => $requests,
             ]);
 
-            if ($booking_id) {
-                $booking = $engine->get_booking($booking_id);
-                if ($booking) {
-                    $item->add_meta_data('_wrb_booking_id', $booking_id, true);
-                    $item->add_meta_data('_wrb_ticket_number', $booking->ticket_number, true);
-                    $item->save();
+            if (! $booking_id) {
+                foreach ($created as $id) {
+                    $engine->update_booking_status($id, 'cancelled');
                 }
-                // Store balance-due on the order.
-                $balance = (float) $item->get_meta('_wrb_balance_due', true);
-                if ($balance > 0) {
-                    $existing = (float) $order->get_meta('_wrb_total_balance_due', true);
-                    $order->update_meta_data('_wrb_total_balance_due', $existing + $balance);
-                    $order->save_meta_data();
-                }
-
-                /**
-                 * Fires after a booking record is created for an order item.
-                 *
-                 * @param  int  $booking_id
-                 * @param  WC_Order  $order
-                 * @param  int  $item_id
-                 */
-                do_action('wrb_booking_created', $booking_id, $order, $item_id);
+                $this->stop_checkout($item->get_name());
             }
+            $created[] = $booking_id;
+
+            $booking = $engine->get_booking($booking_id);
+            if ($booking) {
+                $item->update_meta_data('_wrb_booking_id', $booking_id);
+                $item->update_meta_data('_wrb_ticket_number', $booking->ticket_number);
+                $item->save();
+            }
+
+            /**
+             * Fires after a booking record is created for an order item.
+             *
+             * @param  int  $booking_id
+             * @param  WC_Order  $order
+             * @param  int  $item_id
+             */
+            do_action('wrb_booking_created', $booking_id, $order, $item_id);
+        }
+
+        if ($created) {
+            $order->update_meta_data('_wrb_total_balance_due', $balance_total);
+            $order->save_meta_data();
+        }
+    }
+
+    /**
+     * Stop before payment. WooCommerce shows the message in both checkouts.
+     *
+     * @throws Exception Always.
+     */
+    private function stop_checkout(string $tour): never
+    {
+        /* translators: %s: tour name */
+        $message = sprintf(__('Sorry, those seats on %s were just taken. You have not been charged. Please choose another departure.', 'wr-bookings'), $tour);
+
+        if (doing_action('woocommerce_store_api_checkout_order_processed')
+            && class_exists(RouteException::class)) {
+            throw new RouteException('wrb_seats_taken', esc_html($message), 409);
+        }
+
+        throw new Exception(esc_html($message));
+    }
+
+    /** Tell the shop when a late payment pushed a departure past capacity. */
+    public function note_over_capacity(object $booking): void
+    {
+        $order = wc_get_order((int) $booking->order_id);
+        if ($order) {
+            $order->add_order_note(sprintf(
+                /* translators: 1: ticket number, 2: date, 3: time */
+                __('Over capacity: ticket %1$s was reinstated after its seats on %2$s at %3$s were sold. Move or refund this guest.', 'wr-bookings'),
+                $booking->ticket_number, $booking->slot_date, substr((string) $booking->slot_time, 0, 5)
+            ));
         }
     }
 
@@ -181,6 +237,7 @@ final class WRB_Checkout
             }
             $out[] = [
                 'ticket' => $ticket,
+                'status' => wrb_engine()->get_booking((int) $item->get_meta('_wrb_booking_id', true))->status ?? 'pending',
                 'tour' => $item->get_name(),
                 'date' => (string) $item->get_meta('_wrb_slot_date', true),
                 'time' => (string) $item->get_meta('_wrb_slot_time', true),
@@ -195,6 +252,15 @@ final class WRB_Checkout
         return $out;
     }
 
+    public static function status_label(string $status): string
+    {
+        return match ($status) {
+            'confirmed' => __('Booking confirmed', 'wr-bookings'),
+            'cancelled', 'failed' => __('Booking cancelled', 'wr-bookings'),
+            default => __('Booking received, awaiting payment', 'wr-bookings'),
+        };
+    }
+
     private function render_ticket_card(array $t): void
     {
         $date_fmt = $t['date'] ? date_i18n(get_option('date_format'), strtotime($t['date'])) : '—';
@@ -206,7 +272,7 @@ final class WRB_Checkout
         ]);
         ?>
         <div class="hgb-ticket-card">
-          <div class="hgb-ticket-kicker"><?php esc_html_e('Booking confirmed', 'wr-bookings'); ?></div>
+          <div class="hgb-ticket-kicker"><?php echo esc_html(self::status_label($t['status'])); ?></div>
           <h3 class="hgb-ticket-tour"><?php echo esc_html($t['tour']); ?></h3>
           <ul class="hgb-ticket-details">
             <?php if ($t['date']) { ?>
