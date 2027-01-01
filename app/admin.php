@@ -35,26 +35,26 @@ function wr_theme_update_page(): void
         wp_die(esc_html__('You do not have permission to access this page.', 'walkridge'));
     }
 
-    $theme_dir    = get_template_directory();
-    $manifest     = $theme_dir . '/public/build/manifest.json';
-    $package_json = $theme_dir . '/package.json';
+    $theme_dir = get_template_directory();
+    $manifest = $theme_dir.'/public/build/manifest.json';
+    $package_json = $theme_dir.'/package.json';
 
     $theme_version = wp_get_theme()->get('Version') ?: '1.0.0';
-    $node_pkg      = file_exists($package_json) ? (json_decode((string) file_get_contents($package_json), true) ?? []) : [];
+    $node_pkg = file_exists($package_json) ? (json_decode((string) file_get_contents($package_json), true) ?? []) : [];
     $manifest_data = file_exists($manifest)
         ? (json_decode((string) file_get_contents($manifest), true) ?? [])
         : null;
-    $last_build    = get_option('wr_last_build');
+    $last_build = get_option('wr_last_build');
     $last_build_ts = $last_build
-        ? human_time_diff((int) $last_build) . ' ' . __('ago', 'walkridge')
+        ? human_time_diff((int) $last_build).' '.__('ago', 'walkridge')
         : __('Never recorded', 'walkridge');
 
     $git_hash = '';
-    if (is_readable($theme_dir . '/.git/HEAD')) {
-        $head = trim((string) file_get_contents($theme_dir . '/.git/HEAD'));
+    if (is_readable($theme_dir.'/.git/HEAD')) {
+        $head = trim((string) file_get_contents($theme_dir.'/.git/HEAD'));
         if (str_starts_with($head, 'ref:')) {
-            $ref     = trim(substr($head, 4));
-            $refFile = $theme_dir . '/.git/' . $ref;
+            $ref = trim(substr($head, 4));
+            $refFile = $theme_dir.'/.git/'.$ref;
             if (is_readable($refFile)) {
                 $git_hash = substr(trim((string) file_get_contents($refFile)), 0, 7);
             }
@@ -63,14 +63,14 @@ function wr_theme_update_page(): void
         }
     }
 
-    $gh_token      = (string) get_option('wr_github_token', '');
-    $gh_repo       = (string) get_option('wr_github_repo', WR_GITHUB_RELEASES_REPO);
+    $gh_token = (string) get_option('wr_github_token', '');
+    $gh_repo = (string) get_option('wr_github_repo', WR_GITHUB_RELEASES_REPO);
     if ($gh_repo === '') {
         $gh_repo = WR_GITHUB_RELEASES_REPO;
     }
-    $gh_branch     = (string) get_option('wr_github_branch', 'main');
+    $gh_branch = (string) get_option('wr_github_branch', 'main');
     $gh_configured = $gh_token !== '' && $gh_repo !== '';
-    $gh_release    = function_exists('wr_github_latest_release') ? wr_github_latest_release() : null;
+    $gh_release = function_exists('wr_github_latest_release') ? wr_github_latest_release() : null;
     $settings_url = admin_url('themes.php?page=wr-theme-settings');
     ?>
     <div class="wrap wr-update">
@@ -134,7 +134,7 @@ wp acorn optimize:clear</pre>
         <p class="description" style="margin-top:8px;">
           <?php printf(
               esc_html__('Latest release: %s', 'walkridge'),
-              '<code>v' . esc_html($gh_release['version']) . '</code>'
+              '<code>v'.esc_html($gh_release['version']).'</code>'
           ); ?>
         </p>
       <?php } ?>
@@ -151,7 +151,7 @@ wp acorn optimize:clear</pre>
         <span style="font-size:12px;font-weight:400;color:#888;margin-left:8px;"><?php esc_html_e('(source zipball — not a production zip)', 'walkridge'); ?></span>
       </h2>
 
-      <?php if (isset($_GET['gh_updated']) && sanitize_text_field(wp_unslash((string) $_GET['gh_updated'])) !== '') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only saved-settings flag ?>
+      <?php if (isset($_GET['gh_updated']) && sanitize_text_field(wp_unslash((string) $_GET['gh_updated'])) !== '') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only saved-settings flag?>
         <div class="notice notice-success is-dismissible"><p><?php esc_html_e('GitHub settings saved.', 'walkridge'); ?></p></div>
       <?php } ?>
 
@@ -198,8 +198,8 @@ wp acorn optimize:clear</pre>
       <p class="description" style="margin-top:6px;">
         <?php printf(
             esc_html__('Repo: %s — Branch: %s. Source zipballs do not include vendor or Vite build.', 'walkridge'),
-            '<code>' . esc_html($gh_repo) . '</code>',
-            '<code>' . esc_html($gh_branch) . '</code>'
+            '<code>'.esc_html($gh_repo).'</code>',
+            '<code>'.esc_html($gh_branch).'</code>'
         ); ?>
       </p>
       <?php } else { ?>
@@ -315,8 +315,8 @@ add_action('admin_post_wr_save_github_settings', function (): void {
     }
     check_admin_referer('wr_github_settings', 'wr_github_nonce');
 
-    update_option('wr_github_token',  sanitize_text_field(wp_unslash((string) ($_POST['wr_github_token'] ?? ''))));
-    update_option('wr_github_repo',   sanitize_text_field(wp_unslash((string) ($_POST['wr_github_repo'] ?? ''))));
+    update_option('wr_github_token', sanitize_text_field(wp_unslash((string) ($_POST['wr_github_token'] ?? ''))));
+    update_option('wr_github_repo', sanitize_text_field(wp_unslash((string) ($_POST['wr_github_repo'] ?? ''))));
     update_option('wr_github_branch', sanitize_text_field(wp_unslash((string) ($_POST['wr_github_branch'] ?? 'main'))));
 
     wp_safe_redirect(admin_url('themes.php?page=wr-update-theme&gh_updated=1'));
@@ -353,8 +353,8 @@ add_action('wp_ajax_wr_update_from_github', function (): void {
         wp_send_json_error('Unauthorized');
     }
 
-    $token  = (string) get_option('wr_github_token');
-    $repo   = (string) get_option('wr_github_repo', WR_GITHUB_RELEASES_REPO);
+    $token = (string) get_option('wr_github_token');
+    $repo = (string) get_option('wr_github_repo', WR_GITHUB_RELEASES_REPO);
     $branch = (string) get_option('wr_github_branch', 'main');
     if ($repo === '') {
         $repo = WR_GITHUB_RELEASES_REPO;
@@ -365,10 +365,10 @@ add_action('wp_ajax_wr_update_from_github', function (): void {
     }
 
     $zip_url = "https://api.github.com/repos/{$repo}/zipball/{$branch}";
-    $result  = wr_install_theme_from_url($zip_url, [
-        'Authorization' => 'Bearer ' . $token,
-        'Accept'        => 'application/vnd.github+json',
-        'User-Agent'    => 'WordPress/walkridge-updater',
+    $result = wr_install_theme_from_url($zip_url, [
+        'Authorization' => 'Bearer '.$token,
+        'Accept' => 'application/vnd.github+json',
+        'User-Agent' => 'WordPress/walkridge-updater',
     ]);
 
     if (is_wp_error($result)) {
@@ -402,14 +402,14 @@ add_action('wp_ajax_wr_install_zip', function (): void {
 
 /* ── Shared: Install / overwrite the active theme from a local ZIP path ──── */
 
-function wr_install_theme_from_url(string $url, array $headers = []): bool|\WP_Error
+function wr_install_theme_from_url(string $url, array $headers = []): bool|WP_Error
 {
     $tmp_file = wp_tempnam('wr_theme_');
-    $args     = [
-        'timeout'  => 120,
-        'stream'   => true,
+    $args = [
+        'timeout' => 120,
+        'stream' => true,
         'filename' => $tmp_file,
-        'headers'  => array_merge(
+        'headers' => array_merge(
             [
                 'User-Agent' => 'WordPress/walkridge-updater',
             ],
@@ -428,7 +428,7 @@ function wr_install_theme_from_url(string $url, array $headers = []): bool|\WP_E
     if ($code !== 200) {
         @unlink($tmp_file);
 
-        return new \WP_Error('http_error', "Download returned HTTP {$code}.");
+        return new WP_Error('http_error', "Download returned HTTP {$code}.");
     }
 
     $result = wr_install_theme_from_file($tmp_file);
@@ -437,22 +437,22 @@ function wr_install_theme_from_url(string $url, array $headers = []): bool|\WP_E
     return $result;
 }
 
-function wr_install_theme_from_file(string $zip_path): bool|\WP_Error
+function wr_install_theme_from_file(string $zip_path): bool|WP_Error
 {
-    require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-    require_once ABSPATH . 'wp-admin/includes/file.php';
-    require_once ABSPATH . 'wp-admin/includes/misc.php';
+    require_once ABSPATH.'wp-admin/includes/class-wp-upgrader.php';
+    require_once ABSPATH.'wp-admin/includes/file.php';
+    require_once ABSPATH.'wp-admin/includes/misc.php';
 
     WP_Filesystem();
 
-    $upgrader = new Theme_Upgrader(new WP_Ajax_Upgrader_Skin());
-    $result   = $upgrader->install($zip_path, ['overwrite_package' => true]);
+    $upgrader = new Theme_Upgrader(new WP_Ajax_Upgrader_Skin);
+    $result = $upgrader->install($zip_path, ['overwrite_package' => true]);
 
     if (is_wp_error($result)) {
         return $result;
     }
     if ($result === null || $result === false) {
-        return new \WP_Error('install_failed', 'Installer returned no result — ZIP may be malformed or missing style.css.');
+        return new WP_Error('install_failed', 'Installer returned no result — ZIP may be malformed or missing style.css.');
     }
 
     wp_clean_themes_cache();

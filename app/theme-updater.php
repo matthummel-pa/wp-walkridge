@@ -22,7 +22,7 @@ function wr_show_github_updater(): bool
 function wr_github_release_headers(): array
 {
     $headers = [
-        'Accept'     => 'application/vnd.github+json',
+        'Accept' => 'application/vnd.github+json',
         'User-Agent' => 'WordPress/walkridge-updater',
     ];
     $token = (string) get_option('wr_github_token', '');
@@ -85,7 +85,7 @@ function wr_github_latest_release(): ?array
     $data = [
         'version' => $version,
         'package' => $package,
-        'url'     => (string) ($body['html_url'] ?? 'https://github.com/'.$repo.'/releases'),
+        'url' => (string) ($body['html_url'] ?? 'https://github.com/'.$repo.'/releases'),
     ];
     set_transient('wr_github_latest_release', $data, 6 * HOUR_IN_SECONDS);
 
@@ -109,10 +109,10 @@ add_filter('pre_set_site_transient_update_themes', function ($transient) {
 
     $slug = get_template();
     $transient->response[$slug] = [
-        'theme'       => $slug,
+        'theme' => $slug,
         'new_version' => $release['version'],
-        'url'         => $release['url'],
-        'package'     => $release['package'],
+        'url' => $release['url'],
+        'package' => $release['package'],
     ];
 
     return $transient;
