@@ -37,8 +37,7 @@ add_filter('the_content', function ($content) {
 
 /**
  * Hide any leftover encoded comments so they never render as body text.
- * Only text between tags is searched, because a match that starts inside an
- * attribute would break the tag open.
+ * A match never starts or ends inside a tag, which would break its attributes open.
  *
  * @param  mixed  $content
  * @return mixed
@@ -49,17 +48,9 @@ add_filter('the_content', function ($content) {
     }
 
     $dash = '(?:--|&#8211;|&#x2013;|&ndash;|&#8212;|&#x2014;|&mdash;)';
-    $pattern = '/&lt;!'.$dash.'\s*(?:\/)?wp:.*?\/?'.$dash.'&gt;/si';
-    if (! preg_match('/&lt;!'.$dash.'/i', $content)) {
-        return $content;
-    }
+    // The first half steps over whole tags. The comment itself may contain whole tags.
+    $pattern = '/<[^>]*>(*SKIP)(*FAIL)|&lt;!'.$dash.'\s*\/?wp:(?:[^<]|<[^>]*>)*?'.$dash.'&gt;/i';
+    $stripped = preg_replace($pattern, '', $content);
 
-    $parts = wp_html_split($content);
-    foreach ($parts as $i => $part) {
-        if ($part !== '' && $part[0] !== '<') {
-            $parts[$i] = preg_replace($pattern, '', $part) ?? $part;
-        }
-    }
-
-    return implode('', $parts);
+    return is_string($stripped) ? $stripped : $content;
 }, 8);

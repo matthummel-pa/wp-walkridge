@@ -16,8 +16,11 @@ final class WRB_Checkout
 {
     private static ?WRB_Checkout $instance = null;
 
-    /** Failed order whose seats were taken back in this request. */
-    private int $retried_order = 0;
+    /** Order that took seats in this request, and those bookings. */
+    private int $reserved_order = 0;
+
+    /** @var int[] */
+    private array $reserved_bookings = [];
 
     public static function instance(): self
     {
@@ -142,8 +145,9 @@ final class WRB_Checkout
             // status change and releases these seats again.
             if ($order->has_status('failed')) {
                 $order->update_status('pending');
-                $this->retried_order = $order->get_id();
             }
+            $this->reserved_order = $order->get_id();
+            $this->reserved_bookings = $created;
         }
     }
 
@@ -170,18 +174,18 @@ final class WRB_Checkout
     /**
      * Give the seats back when a retry stopped before payment, such as no payment method
      * chosen. WooCommerce redirects after a successful payment, so it never gets here.
+     * The order itself is left alone, so a payment landing right now isn't overwritten.
      */
     public function release_unpaid_retry(): void
     {
-        if (! $this->retried_order) {
-            return;
-        }
-
-        $order = wc_get_order($this->retried_order); // the gateway may have changed the status
-        $this->retried_order = 0;
+        $order = $this->reserved_order ? wc_get_order($this->reserved_order) : null; // the gateway may have changed the status
         if ($order && $order->has_status('pending')) {
-            $order->update_status('failed');
+            foreach ($this->reserved_bookings as $booking_id) {
+                WRB_DB::instance()->release_unpaid($booking_id);
+            }
         }
+        $this->reserved_order = 0;
+        $this->reserved_bookings = [];
     }
 
     /**

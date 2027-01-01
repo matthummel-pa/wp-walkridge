@@ -104,8 +104,8 @@ final class WRB_DB
         // Every request passes here before it can take a seat. Others wait for the first
         // one to finish, so no booking is half made while the seats are counted.
         $lock = $this->db->prefix.'wrb_upgrade';
-        if ((string) $this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s, 10)', $lock)) === '0') {
-            return; // still busy, so the next request tries again
+        if (in_array($this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s, 10)', $lock)), [null, '0', 0], true)) {
+            return; // busy or unavailable, so the next request tries again
         }
 
         // Read past the cache. The request we waited for may have done the work.
@@ -374,6 +374,12 @@ final class WRB_DB
         }
     }
 
+    /** Give back an unpaid booking's seats. Does nothing if a payment confirmed it meanwhile. */
+    public function release_unpaid(int $id): void
+    {
+        $this->change_status($id, 'failed', 'pending');
+    }
+
     /**
      * Change a booking's status and move its seats. Cancelled and failed bookings hold
      * no seats. Everything else does.
@@ -381,14 +387,14 @@ final class WRB_DB
      * The write names the old status, so when two requests change the same booking at
      * once only one of them moves the seats.
      */
-    private function change_status(int $id, string $new): void
+    private function change_status(int $id, string $new, ?string $only_from = null): void
     {
         $released = ['cancelled', 'failed'];
         $is = in_array($new, $released, true);
 
         for ($try = 0; $try < 5; $try++) {
             $booking = $this->get_booking($id);
-            if (! $booking || $booking->status === $new) {
+            if (! $booking || $booking->status === $new || ($only_from !== null && $booking->status !== $only_from)) {
                 return;
             }
 
