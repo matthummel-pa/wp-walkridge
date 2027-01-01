@@ -1,7 +1,7 @@
 === Walkridge ===
 Contributors: matthummel
 Requires at least: 6.6
-Tested up to: 6.8
+Tested up to: 7.2
 Requires PHP: 8.3
 Stable tag: 1.8.0
 License: GPLv2 or later
@@ -18,7 +18,7 @@ Marketing pages are Walkridge Gutenberg blocks (Home, Tours, Guides, Area, Conta
 
 The sample office in the preview is named Walkridge — replace it under Theme Settings. This is a concept theme. Sample phones are 555 numbers (office `(717) 555-0100`). Concept emails use `@walkridge.test`. It is not a live ticket desk, licensed park concession, or payment processor by itself.
 
-Live concept: https://walkridge.matthummel.com/ (host version may lag git 1.7.2)
+Live concept: https://walkridge.matthummel.com/ (may run an older version)
 Support: https://github.com/matthummel-pa/wp-walkridge/blob/main/SUPPORT.md
 Screenshots: docs/marketplace/screenshots/ in the git repo. Fiction: 555 phones, @walkridge.test.
 
@@ -26,7 +26,7 @@ Screenshots: docs/marketplace/screenshots/ in the git repo. Fiction: 555 phones,
 
 * WooCommerce shop for tour products (theme support + Blade wrapper)
 * Theme Settings: graphical identity, contact desk, header, footer, social, Advanced panel
-* Update Theme: zip install and optional GitHub pull
+* Updates through Dashboard → Updates (Freemius)
 * Customizer Identity remains the live-preview engine for the same theme_mods
 * Custom logo on Theme Settings or Site Identity (replaces the compass mark)
 * Gutenberg marketing pages: Home, Tours, Guides, Area, Contact, Refund Policy
@@ -48,8 +48,8 @@ This theme ships compiled Vite assets and an Acorn/Sage vendor tree. The directo
 4. Go to Appearance → Theme Settings (identity, logo, Advanced). Customizer is optional.
 5. Optional: add the demo pages and tours as drafts from Tools → Walkridge Blocks. Edit and publish the ones you want, then choose your Home page under Settings → Reading.
 6. Appearance → Menus — assign Primary and Footer menus.
-7. Appearance → Update Theme to install later zips.
-8. Optional: install the pack’s companion plugins (Bookings, Field Map) and/or the child theme.
+7. Later versions show under Dashboard → Updates.
+8. Walkridge Pro: activate your license, then install Bookings and Field Map from Appearance → Pro Plugins.
 
 Store zips already include `public/build` and `vendor`. After a git clone run `npm run build` and `composer install --no-dev`. Full ThemeForest documentation: Documentation/index.html in the seller pack.
 
@@ -57,7 +57,7 @@ Store zips already include `public/build` and `vendor`. After a git clone run `n
 
 = Do I need extra plugins? =
 
-WooCommerce is optional — required only for the bookable tour shop (products, cart, checkout). The theme marketing pages, contact form, and blog run without it. Optional (sold separately in the pack): **Walkridge Bookings** (advanced tour slots / party pricing) and **Walkridge Field Map** (interactive area map). Regular SEO tags (title, description, social) ship with the theme; a dedicated SEO plugin is not required.
+WooCommerce is optional — required only for the bookable tour shop (products, cart, checkout). The theme marketing pages, contact form, and blog run without it. Included with Walkridge Pro: **Walkridge Bookings** (advanced tour slots / party pricing) and **Walkridge Field Map** (interactive area map). Regular SEO tags (title, description, social) ship with the theme; a dedicated SEO plugin is not required.
 
 = Where do I change copy without editing templates? =
 
@@ -73,11 +73,11 @@ Theme Settings → Advanced → uncheck “Show concept demo badge.” Uncheck t
 
 = How do I update the theme? =
 
-Appearance → Update Theme. Upload a production zip, or configure GitHub (dev). Marketplace zips already include vendor and compiled assets.
+Dashboard → Updates. Walkridge Pro needs an active license to get updates. Every zip already includes vendor and compiled assets.
 
 = Are the Bookings and Field Map plugins included in the theme zip? =
 
-No. They ship beside the theme in the seller pack and are sold separately. Do not bundle plugin zips inside the theme folder for WordPress.org.
+They come with Walkridge Pro, not the free theme. Install them from Appearance → Pro Plugins. They are separate plugins, so they stay if you change themes.
 
 = Can I use a child theme? =
 
@@ -93,7 +93,7 @@ Pull the branch, run `composer install --no-dev` if needed, then `npm run build`
 
 == Screenshots ==
 
-Desktop and mobile captures of the live concept (https://walkridge.matthummel.com/):
+Desktop and mobile captures of version 1.8.0 with the demo content:
 
 1. Homepage — compass mark, hero, Book a Tour. (`docs/marketplace/screenshots/home-desktop.png`, `home-mobile.png`, `home-store-1200x900.png`)
 2. Tours — licensed-guide catalog intro. (`tours-desktop.png`)
@@ -118,6 +118,8 @@ Original compass mark (header/footer SVG; also `docs/brand/walkridge-mark.svg`):
 = 1.8.0 =
 * Free and Pro editions through Freemius
 * Pro includes Walkridge Bookings, Walkridge Field Map and the Block Generator
+* Activating the theme no longer adds, replaces or publishes anything. Demo pages and tours are opt-in drafts
+* Fixed: an empty space at the start of the WooCommerce tour grid
 
 = 1.7.2 =
 * Light-theme WCAG 2.2: gold-800 focus rings, placeholder contrast, denser sections, skip link above the sticky bar

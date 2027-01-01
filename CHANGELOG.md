@@ -2,13 +2,6 @@
 
 ## Unreleased
 
-Activating the theme no longer adds, replaces or publishes anything.
-
-- Fixed: activation and ordinary admin requests could replace the content of Home, Tours, Guides, Area, Contact and Refund Policy pages, publish drafts, and add demo tours to the shop
-- Demo pages and tours are now added as drafts, only from Theme Settings → Advanced or Tools → Walkridge Blocks. Existing pages are never changed
-- Moving old page fields into blocks now only touches pages with no content, and keeps the old fields
-- The theme no longer creates menus, sets the front page, or sets the WooCommerce refund page
-
 ## 1.8.0 — 2027-01-01
 
 Free and Pro editions, sold through Freemius.
@@ -19,7 +12,14 @@ Free and Pro editions, sold through Freemius.
 - The GitHub updater is hidden when Freemius handles updates
 - Smaller download: about 11 MB, without docs images and dev files
 
-- Marketing README, SUPPORT, compass mark, and live screenshots for GitHub / ThemeForest (no theme zip on `main`)
+Activating the theme no longer adds, replaces or publishes anything.
+
+- Fixed: activation and ordinary admin requests could replace the content of Home, Tours, Guides, Area, Contact and Refund Policy pages, publish drafts, and add demo tours to the shop
+- Demo pages and tours are now added as drafts, only from Theme Settings → Advanced or Tools → Walkridge Blocks. Existing pages are never changed
+- Moving old page fields into blocks now only touches pages with no content, and keeps the old fields
+- The theme no longer creates menus, sets the front page, or sets the WooCommerce refund page
+- Fixed: an empty space at the start of the WooCommerce tour grid
+- New screenshots, and the README and support guide now cover Free and Pro
 
 ## 1.7.2 — 2026-09-21
 

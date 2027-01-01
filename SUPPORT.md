@@ -8,15 +8,16 @@ Setup help and fixes for Walkridge. Live concept: [walkridge.matthummel.com](htt
 2. [Requirements](#requirements)
 3. [Install](#install)
 4. [Theme Settings](#theme-settings)
-5. [Update Theme](#update-theme)
+5. [Updates](#updates)
 6. [Gutenberg blocks](#gutenberg-blocks)
 7. [WooCommerce shop](#woocommerce-shop)
-8. [Child theme](#child-theme)
-9. [SEO](#seo)
-10. [FAQ](#faq)
-11. [Troubleshooting](#troubleshooting)
-12. [Demo vs your site](#demo-vs-your-site)
-13. [How to get help](#how-to-get-help)
+8. [Walkridge Pro](#walkridge-pro)
+9. [Child theme](#child-theme)
+10. [SEO](#seo)
+11. [FAQ](#faq)
+12. [Troubleshooting](#troubleshooting)
+13. [Demo vs your site](#demo-vs-your-site)
+14. [How to get help](#how-to-get-help)
 
 ---
 
@@ -28,7 +29,7 @@ Setup help and fixes for Walkridge. Live concept: [walkridge.matthummel.com](htt
 | Install the theme | [Install](#install) |
 | Brand, phone, hours, logo | **Appearance → Theme Settings** · [Theme settings](docs/THEME-SETTINGS.md) |
 | Live preview of the same settings | **Appearance → Customize → Identity** |
-| Newer zip | **Appearance → Update Theme** · [Updating the theme](docs/UPDATE-THEME.md) |
+| Update the theme | **Dashboard → Updates** · [Updating the theme](docs/UPDATE-THEME.md) |
 | Add demo pages and tours | Theme Settings → Advanced, or **Tools → Walkridge Blocks** · [Blocks guide](docs/BLOCKS.md) |
 
 ---
@@ -37,7 +38,7 @@ Setup help and fixes for Walkridge. Live concept: [walkridge.matthummel.com](htt
 
 | | Minimum |
 |---|---|
-| WordPress | **6.6** (tested through 6.8) |
+| WordPress | **6.6** (tested through 7.2) |
 | PHP | **8.3** |
 | WooCommerce | Optional. Required only to sell bookable tour products |
 | Theme folder name | **`walkridge`** |
@@ -47,7 +48,7 @@ Setup help and fixes for Walkridge. Live concept: [walkridge.matthummel.com](htt
 ## Install
 
 1. If your download holds several zips, unzip it first.
-2. **Appearance → Themes → Add New → Upload Theme** → `walkridge.zip`.
+2. **Appearance → Themes → Add New → Upload Theme** → `walkridge-free.zip` or your Pro zip.
 3. Activate. Confirm the directory is `wp-content/themes/walkridge`.
 4. Optional: install WooCommerce from wordpress.org. Disable **Coming soon** if the shop shows a placeholder.
 5. **Appearance → Theme Settings** — name, phone, email, hours, logo, header CTA.
@@ -69,7 +70,7 @@ Activating the theme does not add, change, or publish anything. If a page alread
 | Contact desk | Phone, email, address, hours |
 | Header & booking | CTA label/URL (empty URL uses the Woo shop) |
 | Footer & social | Author credit, Twitter/X, Facebook, Instagram, TripAdvisor |
-| Advanced (collapsed) | Light/dark default, concept badge, gold accent hex, demo content, Customizer links, Update Theme |
+| Advanced (collapsed) | Light/dark default, concept badge, gold accent hex, demo content, Customizer links, updates |
 
 Light parchment is first-run. The header sun/moon control stores a visitor preference in the browser and does not change the site-wide default.
 
@@ -77,12 +78,11 @@ Details: [Theme settings](docs/THEME-SETTINGS.md).
 
 ---
 
-## Update Theme
+## Updates
 
-**Appearance → Update Theme** installs the newest version of the theme.
+New versions show under **Dashboard → Updates**, like other themes. Walkridge Pro needs an active license to get them. An update replaces the theme files. Your pages and settings stay.
 
-1. Open **Appearance → Update Theme**.
-2. Click **Install latest GitHub Release**, or **Upload ZIP**.
+**Appearance → Update Theme** shows only on sites where Freemius is switched off.
 
 Details: [Updating the theme](docs/UPDATE-THEME.md).
 
@@ -104,14 +104,24 @@ WooCommerce is optional. Without it, marketing pages, contact, and the blog stil
 
 With WooCommerce active:
 
-- Sample tours are added as products in a Tours category
+- Five sample tours can be added as draft products in a Tours category. Publish the ones you want
 - `/tours` includes a product grid so bookings go to product permalinks
 - Shop, product, cart, checkout, and account pages match the theme
 - Header cart count appears when a cart URL exists
 
 Turn off WooCommerce **Coming soon** mode. Demo prices are fiction. Checkout on the live concept is sample-only.
 
-Bookings and Field Map are separate plugins, **not** part of the theme.
+---
+
+## Walkridge Pro
+
+Pro adds three things to the free theme:
+
+- **Walkridge Bookings**: date and time slots for WooCommerce tours
+- **Walkridge Field Map**: an interactive map for the Area page
+- **Block Generator** (Tools → Block Generator): custom blocks without writing PHP
+
+After you activate your license, go to **Appearance → Pro Plugins** to install Bookings and Field Map. Bookings needs WooCommerce. Both are separate plugins, so they stay installed if you change themes.
 
 ---
 
@@ -130,7 +140,7 @@ Native title, description, canonical, Open Graph, and Twitter tags **yield** whe
 ## FAQ
 
 **Do I need extra plugins?**  
-WooCommerce only if you sell tours. Regular SEO ships with the theme. Bookings and Field Map are optional add-on plugins.
+WooCommerce only if you sell tours. Regular SEO ships with the theme. Bookings and Field Map come with Walkridge Pro and are optional.
 
 **Where do I change the phone number?**  
 Appearance → Theme Settings. Demo numbers stay in the `555` range until you replace them.
@@ -142,7 +152,7 @@ Theme Settings → Advanced → uncheck “Show concept demo badge.” Uncheck t
 Rename it back to `walkridge`.
 
 **White screen after install.**  
-Check that your host runs PHP 8.3 or newer, then upload a fresh `walkridge.zip`.
+Check that your host runs PHP 8.3 or newer, then upload a fresh copy of the theme zip.
 
 **Gutenberg comments leaked as page text (`<!-- wp:walkridge/...` or `&lt;!-- wp:`).**  
 Update to the latest version, then clear your page cache. The theme repairs these comments as the page loads, and your text stays as it is.
