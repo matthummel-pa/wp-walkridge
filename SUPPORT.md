@@ -29,7 +29,7 @@ Setup help and fixes for Walkridge. Live concept: [walkridge.matthummel.com](htt
 | Brand, phone, hours, logo | **Appearance → Theme Settings** · [Theme settings](docs/THEME-SETTINGS.md) |
 | Live preview of the same settings | **Appearance → Customize → Identity** |
 | Newer zip | **Appearance → Update Theme** · [Updating the theme](docs/UPDATE-THEME.md) |
-| Seed page layouts | Theme Settings → Advanced, or **Tools → Walkridge Blocks** · [Blocks guide](docs/BLOCKS.md) |
+| Add demo pages and tours | Theme Settings → Advanced, or **Tools → Walkridge Blocks** · [Blocks guide](docs/BLOCKS.md) |
 
 ---
 
@@ -51,9 +51,11 @@ Setup help and fixes for Walkridge. Live concept: [walkridge.matthummel.com](htt
 3. Activate. Confirm the directory is `wp-content/themes/walkridge`.
 4. Optional: install WooCommerce from wordpress.org. Disable **Coming soon** if the shop shows a placeholder.
 5. **Appearance → Theme Settings** — name, phone, email, hours, logo, header CTA.
-6. **Appearance → Menus** — Primary and Footer.
-7. Publish Pages with slugs `tours`, `guides`, `area`, `contact` (plus a static front page).
-8. Seed layouts: Theme Settings → Advanced, or Tools → Walkridge Blocks.
+6. Optional: add the demo pages and tours as drafts, from Theme Settings → Advanced or Tools → Walkridge Blocks. Edit them, then publish the ones you want.
+7. **Settings → Reading** — choose your Home page.
+8. **Appearance → Menus** — Primary and Footer. Until you assign menus, the header and footer link to `/tours`, `/guides`, `/area`, and `/contact`, so publish those pages or set your own menus.
+
+Activating the theme does not add, change, or publish anything. If a page already uses an address such as `/contact`, the demo draft gets its own address (`/contact-2`) and your page stays as it is.
 
 ---
 
@@ -67,7 +69,7 @@ Setup help and fixes for Walkridge. Live concept: [walkridge.matthummel.com](htt
 | Contact desk | Phone, email, address, hours |
 | Header & booking | CTA label/URL (empty URL uses the Woo shop) |
 | Footer & social | Author credit, Twitter/X, Facebook, Instagram, TripAdvisor |
-| Advanced (collapsed) | Light/dark default, concept badge, gold accent hex, block seed, Customizer links, Update Theme |
+| Advanced (collapsed) | Light/dark default, concept badge, gold accent hex, demo content, Customizer links, Update Theme |
 
 Light parchment is first-run. The header sun/moon control stores a visitor preference in the browser and does not change the site-wide default.
 
@@ -88,9 +90,9 @@ Details: [Updating the theme](docs/UPDATE-THEME.md).
 
 ## Gutenberg blocks
 
-Home, Tours, Guides, Area, Contact, and Refund Policy are built from blocks. Seeded layouts use the **Walkridge** block category (`walkridge/*`). Edit the words in the block editor.
+Home, Tours, Guides, Area, Contact, and Refund Policy are built from blocks. The demo layouts use the **Walkridge** block category (`walkridge/*`). Edit the words in the block editor.
 
-Catalog and seeded page map: [Blocks guide](docs/BLOCKS.md). Per-block notes: [Block notes](docs/blocks/).
+Catalog and demo page map: [Blocks guide](docs/BLOCKS.md). Per-block notes: [Block notes](docs/blocks/).
 
 The editor shows the same colours as your site. The header and footer are hidden while you edit.
 
@@ -143,7 +145,7 @@ Rename it back to `walkridge`.
 Check that your host runs PHP 8.3 or newer, then upload a fresh `walkridge.zip`.
 
 **Gutenberg comments leaked as page text (`<!-- wp:walkridge/...` or `&lt;!-- wp:`).**  
-Update to 1.7.2. Then re-seed from Tools → Walkridge Blocks and clear your page cache. Re-seeding replaces the text on the sample pages, including your edits, so copy anything you want to keep first.
+Update to the latest version, then clear your page cache. The theme repairs these comments as the page loads, and your text stays as it is.
 
 **Can I use Elementor?**  
 The theme is not built around a page builder. Marketing pages expect Walkridge blocks.
@@ -158,7 +160,7 @@ Clear your host’s page cache (for example LiteSpeed), and your CDN if you use 
 
 ### You see raw block comments on a page
 
-Update to theme 1.7.2, then re-seed from Tools → Walkridge Blocks. This replaces your edits on the sample pages, so copy them first.
+Update to the latest version, then clear your page cache. Your text stays as it is.
 
 ### Shop shows “Coming soon”
 

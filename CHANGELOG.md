@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+Activating the theme no longer adds, replaces or publishes anything.
+
+- Fixed: activation and ordinary admin requests could replace the content of Home, Tours, Guides, Area, Contact and Refund Policy pages, publish drafts, and add demo tours to the shop
+- Demo pages and tours are now added as drafts, only from Theme Settings → Advanced or Tools → Walkridge Blocks. Existing pages are never changed
+- Moving old page fields into blocks now only touches pages with no content, and keeps the old fields
+- The theme no longer creates menus, sets the front page, or sets the WooCommerce refund page
+
 ## 1.8.0 — 2027-01-01
 
 Free and Pro editions, sold through Freemius.

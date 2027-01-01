@@ -396,7 +396,6 @@ function wr_blocks_tools_page(): void
         }
         $action = sanitize_key((string) ($_POST['wr_blocks_action'] ?? ''));
         if ($action === 'migrate') {
-            BlockMigration::resetMigrationRecord();
             $result = BlockMigration::migrateAll();
             $notice = sprintf(
                 /* translators: 1: migrated count, 2: skipped count */
@@ -405,23 +404,19 @@ function wr_blocks_tools_page(): void
                 (int) $result['skipped']
             );
         } elseif ($action === 'seed') {
-            $result = BlockMigration::seedDemoPages();
-            $notice = sprintf(
-                /* translators: %d: pages updated */
-                __('Demo block content seeded on %d page(s).', 'walkridge'),
-                (int) $result['updated']
-            );
+            $result = wr_create_demo_content();
+            $notice = wr_demo_content_notice($result['pages'], $result['products']);
         }
     }
     echo '<div class="wrap"><h1>'.esc_html__('Walkridge Blocks', 'walkridge').'</h1>';
     if ($notice !== '') {
         echo '<div class="notice notice-success"><p>'.esc_html($notice).'</p></div>';
     }
-    echo '<p>'.esc_html__('Move leftover page meta into Walkridge Gutenberg blocks, or re-seed demo page layouts. Page copy is edited in the block editor — not custom fields.', 'walkridge').'</p>';
+    echo '<p>'.esc_html__('Add the demo pages and tours as drafts, or move page fields from old versions of the theme into a block. Neither one changes a page that already has content.', 'walkridge').'</p>';
     echo '<form method="post" class="wr-tools-form">';
     wp_nonce_field('wr_blocks_tools', 'wr_blocks_nonce');
-    echo '<button class="button button-primary" name="wr_blocks_action" value="migrate">'.esc_html__('Migrate page fields → blocks', 'walkridge').'</button>';
-    echo '<button class="button" name="wr_blocks_action" value="seed">'.esc_html__('Seed demo block layouts', 'walkridge').'</button>';
+    echo '<button class="button button-primary" name="wr_blocks_action" value="seed">'.esc_html__('Add demo pages and tours as drafts', 'walkridge').'</button> ';
+    echo '<button class="button" name="wr_blocks_action" value="migrate">'.esc_html__('Move old page fields into blocks', 'walkridge').'</button>';
     echo '</form></div>';
 }
 

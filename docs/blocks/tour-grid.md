@@ -16,7 +16,7 @@ Home, Tours
 
 ## Images and media
 
-Requires tour products or the setup seed.
+Requires published tour products. The demo tours are added as drafts, so publish them first.
 
 ## Do not
 

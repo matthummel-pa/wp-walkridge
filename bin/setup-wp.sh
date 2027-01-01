@@ -99,6 +99,17 @@ else
 fi
 $WP option update woocommerce_coming_soon no || true
 
+# The theme only adds demo content when asked, so ask here. Published, because this
+# site is throwaway. Re-runs skip anything that already exists.
+echo "==> Adding demo pages and tours"
+$WP eval 'App\wr_create_demo_content("publish");
+  $home = get_page_by_path("home");
+  if ($home && ! get_option("page_on_front")) {
+    update_option("show_on_front", "page");
+    update_option("page_on_front", $home->ID);
+  }
+'
+
 $WP rewrite flush --hard >/dev/null || true
 $WP acorn optimize:clear >/dev/null 2>&1 || true
 
