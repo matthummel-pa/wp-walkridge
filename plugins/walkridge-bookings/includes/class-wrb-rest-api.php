@@ -80,12 +80,20 @@ final class WRB_REST_API
         ]);
     }
 
+    /** Unpublished tours stay private to people who can edit them. */
+    private function can_view(int $product_id): bool
+    {
+        return $product_id > 0
+            && WRB_Product_Meta::is_bookable($product_id)
+            && (get_post_status($product_id) === 'publish' || current_user_can('edit_post', $product_id));
+    }
+
     /* ── Handlers ────────────────────────────────────────────────────────── */
 
     public function get_slots(WP_REST_Request $req): WP_REST_Response
     {
         $product_id = (int) $req['product_id'];
-        if (! WRB_Product_Meta::is_bookable($product_id)) {
+        if (! $this->can_view($product_id)) {
             return new WP_REST_Response(['slots' => []]);
         }
         $month = $req['month'] ?? current_time('Y-m');
@@ -101,7 +109,8 @@ final class WRB_REST_API
     public function get_availability(WP_REST_Request $req): WP_REST_Response
     {
         $slot_id = (int) $req['slot_id'];
-        $avail = wrb_engine()->get_availability($slot_id);
+        $slot = WRB_DB::instance()->get_slot($slot_id);
+        $avail = $slot && $this->can_view((int) $slot->product_id) ? wrb_engine()->get_availability($slot_id) : 0;
 
         return new WP_REST_Response([
             'slot_id' => $slot_id,
@@ -112,7 +121,7 @@ final class WRB_REST_API
     public function get_product_config(WP_REST_Request $req): WP_REST_Response
     {
         $product_id = (int) $req['product_id'];
-        if (! WRB_Product_Meta::is_bookable($product_id)) {
+        if (! $this->can_view($product_id)) {
             return new WP_REST_Response(['enabled' => false]);
         }
 

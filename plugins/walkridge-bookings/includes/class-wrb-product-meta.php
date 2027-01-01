@@ -213,11 +213,16 @@ final class WRB_Product_Meta
         $time = sanitize_text_field($_POST['slot_time'] ?? '09:00');
         $capacity = (int) ($_POST['capacity'] ?? 15);
 
-        if (! $product_id || ! $date) {
+        if (! $product_id || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || ! preg_match('/^\d{2}:\d{2}$/', $time) || $capacity < 1) {
             wp_send_json_error('Missing data');
         }
+        if (! current_user_can('edit_post', $product_id)) {
+            wp_send_json_error('Unauthorized');
+        }
 
-        $id = WRB_DB::instance()->create_slot(compact('product_id', 'slot_date', 'slot_time', 'capacity') + [
+        $id = WRB_DB::instance()->create_slot([
+            'product_id' => $product_id,
+            'capacity' => $capacity,
             'slot_date' => $date,
             'slot_time' => $time.':00',
         ]);
@@ -235,6 +240,10 @@ final class WRB_Product_Meta
             wp_send_json_error('Unauthorized');
         }
         $slot_id = (int) ($_POST['slot_id'] ?? 0);
+        $slot = WRB_DB::instance()->get_slot($slot_id);
+        if (! $slot || ! current_user_can('edit_post', (int) $slot->product_id)) {
+            wp_send_json_error('Unauthorized');
+        }
         $result = WRB_DB::instance()->delete_slot($slot_id);
         if (is_wp_error($result)) {
             wp_send_json_error($result->get_error_message());
@@ -249,6 +258,9 @@ final class WRB_Product_Meta
             wp_send_json_error('Unauthorized');
         }
         $product_id = (int) ($_GET['product_id'] ?? 0);
+        if (! current_user_can('edit_post', $product_id)) {
+            wp_send_json_error('Unauthorized');
+        }
         $slots = WRB_DB::instance()->get_slots_for_product($product_id, '2000-01-01', '2099-12-31', false);
         wp_send_json_success(['slots' => array_map(fn ($s) => [
             'id' => (int) $s->id,

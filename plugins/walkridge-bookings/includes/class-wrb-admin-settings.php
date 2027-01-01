@@ -24,6 +24,8 @@ final class WRB_Admin_Settings
     {
         add_action('admin_menu', [$this, 'register_menu']);
         add_action('admin_init', [$this, 'register_settings']);
+        // The page is open to shop managers, so let them save it too.
+        add_filter('option_page_capability_wrb_settings', fn () => 'manage_woocommerce');
     }
 
     public function register_menu(): void
@@ -40,13 +42,9 @@ final class WRB_Admin_Settings
 
     public function register_settings(): void
     {
-        register_setting('wrb_settings', 'wrb_engine_override', [
-            'sanitize_callback' => 'sanitize_text_field',
-            'default' => '',
-        ]);
         register_setting('wrb_settings', 'wrb_cancellation_policy', [
             'sanitize_callback' => 'sanitize_textarea_field',
-            'default' => 'Cancel up to 24 hours before your tour for a full refund. Cancellations inside 24 hours receive a credit.',
+            'default' => '',
         ]);
         register_setting('wrb_settings', 'wrb_confirmation_note', [
             'sanitize_callback' => 'sanitize_textarea_field',
@@ -60,7 +58,7 @@ final class WRB_Admin_Settings
         $tabs = [
             'settings' => __('Settings', 'wr-bookings'),
             'bookings' => __('All Bookings', 'wr-bookings'),
-            'about' => __('Compatibility', 'wr-bookings'),
+            'about' => __('Payments', 'wr-bookings'),
         ];
         ?>
         <div class="wrap">
@@ -94,35 +92,6 @@ final class WRB_Admin_Settings
           <?php settings_fields('wrb_settings'); ?>
           <table class="form-table" role="presentation">
             <tr>
-              <th scope="row"><label for="wrb_engine_override"><?php esc_html_e('Booking engine', 'wr-bookings'); ?></label></th>
-              <td>
-                <select id="wrb_engine_override" name="wrb_engine_override">
-                  <option value=""><?php esc_html_e('— Auto-detect —', 'wr-bookings'); ?></option>
-                  <?php
-                  $current = get_option('wrb_engine_override', '');
-        foreach (WRB_Compat::available_engines() as $id => $label) {
-            printf(
-                '<option value="%s"%s>%s</option>',
-                esc_attr($id),
-                selected($current, $id, false),
-                esc_html($label)
-            );
-        }
-        ?>
-                </select>
-                <p class="description">
-                  <?php esc_html_e('Auto-detect picks the first available engine in priority order. Force "Native" unless you specifically want to delegate to an external booking plugin.', 'wr-bookings'); ?>
-                </p>
-                <p class="description">
-                  <?php printf(
-                      /* translators: engine label */
-                      esc_html__('Currently active: %s', 'wr-bookings'),
-                      '<strong>'.esc_html(wrb_engine()->engine_label()).'</strong>'
-                  ); ?>
-                </p>
-              </td>
-            </tr>
-            <tr>
               <th scope="row"><label for="wrb_cancellation_policy"><?php esc_html_e('Cancellation policy', 'wr-bookings'); ?></label></th>
               <td>
                 <textarea id="wrb_cancellation_policy" name="wrb_cancellation_policy" rows="3" class="large-text"><?php echo esc_textarea(get_option('wrb_cancellation_policy')); ?></textarea>
@@ -149,45 +118,8 @@ final class WRB_Admin_Settings
 
     private function render_compat_tab(): void
     {
-        $engines = WRB_Compat::available_engines();
         ?>
-        <h2><?php esc_html_e('Detected booking plugins', 'wr-bookings'); ?></h2>
-        <p><?php esc_html_e('The following booking engines are available on this site. Use the Settings tab to pin a specific engine.', 'wr-bookings'); ?></p>
-        <table class="widefat striped" style="max-width:640px;">
-          <thead><tr>
-            <th><?php esc_html_e('Engine', 'wr-bookings'); ?></th>
-            <th><?php esc_html_e('Status', 'wr-bookings'); ?></th>
-            <th><?php esc_html_e('Notes', 'wr-bookings'); ?></th>
-          </tr></thead>
-          <tbody>
-          <?php
-          $current = wrb_engine()->engine_id();
-        $notes = [
-            'native' => __('Built-in slots + bookings tables. No external plugin required.', 'wr-bookings'),
-            'wc-bookings' => __('Official WooCommerce Bookings plugin by Automattic.', 'wr-bookings'),
-            'yith' => __('YITH WooCommerce Booking plugin.', 'wr-bookings'),
-            'bkap' => __('Booking & Appointment Plugin by Tyche Softwares.', 'wr-bookings'),
-            'amelia' => __('Amelia — enterprise booking & scheduling.', 'wr-bookings'),
-        ];
-        foreach ($engines as $id => $label) {
-            $active = $id === $current;
-            ?>
-          <tr>
-            <td><strong><?php echo esc_html($label); ?></strong></td>
-            <td>
-              <?php if ($active) { ?>
-                <span style="color:#46b450;font-weight:600;">&#10003; <?php esc_html_e('Active', 'wr-bookings'); ?></span>
-              <?php } else { ?>
-                <?php esc_html_e('Available', 'wr-bookings'); ?>
-              <?php } ?>
-            </td>
-            <td><?php echo esc_html($notes[$id] ?? '—'); ?></td>
-          </tr>
-          <?php } ?>
-          </tbody>
-        </table>
-
-        <h2 style="margin-top:30px;"><?php esc_html_e('Payment gateway compatibility', 'wr-bookings'); ?></h2>
+        <h2><?php esc_html_e('Payment gateway compatibility', 'wr-bookings'); ?></h2>
         <p><?php esc_html_e('The booking widget routes all payments through WooCommerce checkout, so every active payment gateway works automatically.', 'wr-bookings'); ?></p>
         <?php
         $gateways = WC()->payment_gateways ? WC()->payment_gateways->get_available_payment_gateways() : [];

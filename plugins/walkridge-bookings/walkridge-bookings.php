@@ -5,8 +5,8 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 /**
  * Plugin Name:     Walkridge Bookings
  * Plugin URI:      https://github.com/matthummel-pa/wp-walkridge
- * Description:     Advanced tour-booking layer for WooCommerce. Ships a built-in native engine (date/time slots, party-size pricing, seat gating, multi-step widget, admin screen) and includes compatibility bridges for WooCommerce Bookings, YITH WC Booking, Tyche/BKAP, and Amelia — so it co-exists with any booking system already on the site.
- * Version:         1.0.0
+ * Description:     Tour bookings for WooCommerce: date and time slots, party-size pricing, deposits, seat limits and ticket numbers.
+ * Version:         1.1.0
  * Author:          Ridges & Valleys Studio
  * License:         GPLv2 or later
  * License URI:     https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,7 +20,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 defined('ABSPATH') || exit;
 
 /* ── Constants ──────────────────────────────────────────────────────────── */
-define('WRB_VERSION', '1.0.0');
+define('WRB_VERSION', '1.1.0');
 define('WRB_FILE', __FILE__);
 define('WRB_DIR', plugin_dir_path(__FILE__));
 define('WRB_URL', plugin_dir_url(__FILE__));
@@ -110,6 +110,8 @@ final class WRB_Plugin
         }
 
         load_plugin_textdomain('wr-bookings', false, dirname(plugin_basename(WRB_FILE)).'/languages');
+
+        WRB_DB::instance()->maybe_upgrade();
 
         /* Resolve active booking engine */
         $this->engine = WRB_Compat::resolve_engine();
@@ -225,6 +227,7 @@ final class WRB_Plugin
             'cartUrl' => function_exists('wc_get_cart_url') ? wc_get_cart_url() : '',
             'currency' => function_exists('get_woocommerce_currency_symbol') ? get_woocommerce_currency_symbol() : '$',
             'engine' => $this->engine->engine_id(),
+            'cancellationPolicy' => (string) get_option('wrb_cancellation_policy', ''),
             'isAdmin' => false,
             'i18n' => [
                 'selectDate' => __('Choose a departure date to continue.', 'wr-bookings'),

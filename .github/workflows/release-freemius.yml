@@ -28,7 +28,9 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Tag matches style.css Version
         if: github.ref_type == 'tag'
@@ -38,13 +40,13 @@ jobs:
           version="$(sed -n 's/^Version:[[:space:]]*//p' style.css | head -n1 | tr -d '[:space:]')"
           [[ "v$version" == "$TAG" ]] || { echo "::error::Tag $TAG does not match style.css Version $version"; exit 1; }
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: '8.3'
           coverage: none
           tools: composer
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
           cache: npm
@@ -73,7 +75,7 @@ jobs:
 
       - name: Attach the free zip to the GitHub Release
         if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           files: dist-theme/walkridge-free.zip
           fail_on_unmatched_files: true
