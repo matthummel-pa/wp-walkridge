@@ -38,6 +38,7 @@ final class WRB_Checkout
         // Paying an existing order from the classic pay page skips both hooks above.
         add_action('woocommerce_before_pay_action', [$this, 'reserve_before_payment']);
         add_action('woocommerce_after_pay_action', [$this, 'release_unpaid_retry']);
+        add_filter('rest_post_dispatch', [$this, 'release_after_rest_error']);
         add_action('wrb_booking_over_capacity', [$this, 'note_over_capacity']);
         // Mirror order status → booking status.
         add_action('woocommerce_order_status_changed', [$this, 'sync_order_status'], 10, 4);
@@ -81,12 +82,12 @@ final class WRB_Checkout
             }
 
             $slot_id = (int) $item->get_meta('_wrb_slot_id', true);
-            if (! $slot_id && doing_action('woocommerce_before_pay_action')) {
+            if (! $slot_id && (doing_action('woocommerce_before_pay_action') || $order->get_created_via() === 'admin')) {
                 continue; // staff made this order by hand without a departure, so there are no seats to take
             }
             $slot = WRB_DB::instance()->get_slot($slot_id);
             if ($slot && ! WRB_DB::is_upcoming($slot)) {
-                $this->undo_bookings($order, $created);
+                $this->undo_bookings($created);
                 /* translators: %s: tour name */
                 $this->stop_checkout(sprintf(__('That departure of %s has already left. You have not been charged. Please choose another departure.', 'wr-bookings'), $item->get_name()));
             }
@@ -110,7 +111,7 @@ final class WRB_Checkout
             ]);
 
             if (! $booking_id) {
-                $this->undo_bookings($order, $created);
+                $this->undo_bookings($created);
                 /* translators: %s: tour name */
                 $this->stop_checkout(sprintf(__('Sorry, those seats on %s were just taken. You have not been charged. Please choose another departure.', 'wr-bookings'), $item->get_name()));
             }
@@ -141,6 +142,7 @@ final class WRB_Checkout
             // status change and releases these seats again.
             if ($order->has_status('failed')) {
                 $order->update_status('pending');
+                $this->retried_order = $order->get_id();
             }
         }
     }
@@ -158,48 +160,55 @@ final class WRB_Checkout
             return;
         }
 
-        $failed = $order->has_status('failed');
-
         try {
             $this->create_bookings_for_order($order);
         } catch (Exception $e) {
             wc_add_notice($e->getMessage(), 'error');
-
-            return;
-        }
-
-        if ($failed && $order->has_status('pending')) {
-            $this->retried_order = $order->get_id();
-        }
-    }
-
-    /** Give the seats back when a retry stopped before payment, such as no payment method chosen. */
-    public function release_unpaid_retry(WC_Order $order): void
-    {
-        if ($this->retried_order !== $order->get_id() || wc_notice_count('error') === 0) {
-            return;
-        }
-
-        $this->retried_order = 0;
-        $saved = wc_get_order($order->get_id()); // the gateway may have changed the status
-        if ($saved && $saved->has_status('pending')) {
-            $saved->update_status('failed');
         }
     }
 
     /**
-     * Undo the bookings made in this pass, so a retry reserves every tour again.
-     *
-     * @param  array<int, int>  $created  Booking ids by order item id.
+     * Give the seats back when a retry stopped before payment, such as no payment method
+     * chosen. WooCommerce redirects after a successful payment, so it never gets here.
      */
-    private function undo_bookings(WC_Order $order, array $created): void
+    public function release_unpaid_retry(): void
     {
-        foreach ($created as $item_id => $booking_id) {
+        if (! $this->retried_order) {
+            return;
+        }
+
+        $order = wc_get_order($this->retried_order); // the gateway may have changed the status
+        $this->retried_order = 0;
+        if ($order && $order->has_status('pending')) {
+            $order->update_status('failed');
+        }
+    }
+
+    /**
+     * The same for the Checkout block, which answers a stopped payment with an error.
+     *
+     * @param  mixed  $response
+     * @return mixed
+     */
+    public function release_after_rest_error($response)
+    {
+        if ($response instanceof WP_HTTP_Response && $response->get_status() >= 400) {
+            $this->release_unpaid_retry();
+        }
+
+        return $response;
+    }
+
+    /**
+     * Undo the bookings made in this pass. Items keep their booking id, so a retry can
+     * replace it and a late payment can still confirm it.
+     *
+     * @param  int[]  $booking_ids
+     */
+    private function undo_bookings(array $booking_ids): void
+    {
+        foreach ($booking_ids as $booking_id) {
             wrb_engine()->update_booking_status($booking_id, 'cancelled');
-            $item = $order->get_item($item_id);
-            $item->delete_meta_data('_wrb_booking_id');
-            $item->delete_meta_data('_wrb_ticket_number');
-            $item->save();
         }
     }
 
