@@ -96,7 +96,22 @@ final class WRB_DB
      */
     public function maybe_upgrade(): void
     {
-        if (version_compare((string) get_option('wrb_db_version', '0'), '1.1.0', '>=')) {
+        $from = (string) get_option('wrb_db_version', '0');
+        if (version_compare($from, '1.1.0', '>=')) {
+            return;
+        }
+
+        // Requests can arrive together right after an update. The write names the old
+        // version, so only one of them recounts and a late one can't undo new bookings.
+        add_option('wrb_db_version', $from);
+        $claimed = $this->db->update(
+            $this->db->options,
+            ['option_value' => WRB_VERSION],
+            ['option_name' => 'wrb_db_version', 'option_value' => $from]
+        );
+        wp_cache_delete('wrb_db_version', 'options');
+        wp_cache_delete('alloptions', 'options');
+        if ($claimed !== 1) {
             return;
         }
 
@@ -110,8 +125,8 @@ final class WRB_DB
                    AND b.adults + b.children + b.seniors > 0
              )"
         );
-        if ($done !== false) {
-            update_option('wrb_db_version', WRB_VERSION);
+        if ($done === false) {
+            update_option('wrb_db_version', $from); // try again on the next request
         }
     }
 
