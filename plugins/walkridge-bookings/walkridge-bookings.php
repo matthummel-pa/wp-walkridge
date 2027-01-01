@@ -111,6 +111,8 @@ final class WRB_Plugin
 
         load_plugin_textdomain('wr-bookings', false, dirname(plugin_basename(WRB_FILE)).'/languages');
 
+        WRB_DB::instance()->maybe_upgrade();
+
         /* Resolve active booking engine */
         $this->engine = WRB_Compat::resolve_engine();
 

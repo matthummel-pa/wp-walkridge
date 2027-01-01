@@ -89,6 +89,32 @@ final class WRB_DB
         update_option('wrb_db_version', WRB_VERSION);
     }
 
+    /**
+     * Bring data from older versions up to date. Runs once per version.
+     *
+     * 1.0.0 left seats counted for failed bookings, so recount every slot.
+     */
+    public function maybe_upgrade(): void
+    {
+        if (version_compare((string) get_option('wrb_db_version', '0'), '1.1.0', '>=')) {
+            return;
+        }
+
+        $done = $this->db->query(
+            "UPDATE {$this->tbl_slots}
+             SET booked = (
+                 SELECT COALESCE(SUM(b.adults + b.children + b.seniors), 0)
+                 FROM {$this->tbl_bookings} b
+                 WHERE b.slot_id = {$this->tbl_slots}.id
+                   AND b.status NOT IN ('cancelled', 'failed')
+                   AND b.adults + b.children + b.seniors > 0
+             )"
+        );
+        if ($done !== false) {
+            update_option('wrb_db_version', WRB_VERSION);
+        }
+    }
+
     /* ── Slot CRUD ───────────────────────────────────────────────────────── */
 
     public function get_slot(int $id): ?object
@@ -320,31 +346,63 @@ final class WRB_DB
 
     public function update_booking(int $id, array $data): void
     {
-        $booking = $this->get_booking($id);
-        if (! $booking) {
-            return;
+        if (isset($data['status'])) {
+            $this->change_status($id, (string) $data['status']);
         }
-        $allowed = ['order_id', 'order_item_id', 'status', 'ticket_number', 'special_requests'];
+
+        $allowed = ['order_id', 'order_item_id', 'ticket_number', 'special_requests'];
         $update = array_intersect_key($data, array_flip($allowed));
-        if (empty($update)) {
-            return;
+        if ($update) {
+            $this->db->update($this->tbl_bookings, $update, ['id' => $id]);
         }
-        $this->db->update($this->tbl_bookings, $update, ['id' => $id]);
+    }
 
-        // Cancelled and failed bookings hold no seats. Everything else does.
-        if (isset($data['status']) && (int) $booking->slot_id > 0) {
+    /**
+     * Change a booking's status and move its seats. Cancelled and failed bookings hold
+     * no seats. Everything else does.
+     *
+     * The write names the old status, so when two requests change the same booking at
+     * once only one of them moves the seats.
+     */
+    private function change_status(int $id, string $new): void
+    {
+        $released = ['cancelled', 'failed'];
+        $is = in_array($new, $released, true);
+
+        for ($try = 0; $try < 5; $try++) {
+            $booking = $this->get_booking($id);
+            if (! $booking || $booking->status === $new) {
+                return;
+            }
+
+            $slot_id = (int) $booking->slot_id;
             $guests = (int) $booking->adults + (int) $booking->children + (int) $booking->seniors;
-            $released = ['cancelled', 'failed'];
-            $was = in_array($booking->status, $released, true);
-            $is = in_array($data['status'], $released, true);
+            $retake = $slot_id > 0 && ! $is && in_array($booking->status, $released, true);
+            $over = false;
 
-            if ($is && ! $was) {
-                $this->adjust_booked((int) $booking->slot_id, -$guests);
-            } elseif ($was && ! $is && ! $this->reserve_seats((int) $booking->slot_id, $guests)) {
-                // The order came back (a late payment, or an admin change) after the seats
-                // were sold. Count it anyway so no more are sold, and let the order say so.
-                $this->adjust_booked((int) $booking->slot_id, $guests);
-                do_action('wrb_booking_over_capacity', $booking);
+            if ($retake && ! $this->reserve_seats($slot_id, $guests)) {
+                if ($new !== 'confirmed') {
+                    return; // no seats left and nothing paid, so it stays released
+                }
+                // Paid after the seats were sold. Count it so no more are sold, and say so.
+                $this->adjust_booked($slot_id, $guests);
+                $over = true;
+            }
+
+            if ((int) $this->db->update($this->tbl_bookings, ['status' => $new], ['id' => $id, 'status' => $booking->status]) === 1) {
+                if ($slot_id > 0 && $is && ! in_array($booking->status, $released, true)) {
+                    $this->adjust_booked($slot_id, -$guests);
+                }
+                if ($over) {
+                    do_action('wrb_booking_over_capacity', $booking);
+                }
+
+                return;
+            }
+
+            // Another request changed it first. Undo our seats and look again.
+            if ($retake) {
+                $this->adjust_booked($slot_id, -$guests);
             }
         }
     }

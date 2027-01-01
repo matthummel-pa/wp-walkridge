@@ -53,7 +53,7 @@ final class WRB_Checkout
         $created = [];
         $balance_total = 0.0;
 
-        // A retried checkout rebuilds the order's items. Free the seats the old ones held.
+        // A retry may rebuild the order's items. Free the seats the replaced ones held.
         foreach ($engine->get_bookings(['order_id' => $order->get_id(), 'limit' => 500]) as $old) {
             $current = $order->get_item((int) $old->order_item_id);
             if (! $current || (int) $current->get_meta('_wrb_booking_id', true) !== (int) $old->id) {
@@ -69,8 +69,9 @@ final class WRB_Checkout
             }
 
             $balance_total += (float) $item->get_meta('_wrb_balance_due', true);
-            if ($item->get_meta('_wrb_booking_id', true)) {
-                continue; // already booked by an earlier pass over this order
+            $existing = (int) $item->get_meta('_wrb_booking_id', true);
+            if ($existing && ! in_array($engine->get_booking($existing)->status ?? 'cancelled', ['cancelled', 'failed'], true)) {
+                continue; // an earlier pass over this order still holds these seats
             }
 
             $slot_id = (int) $item->get_meta('_wrb_slot_id', true);
@@ -93,12 +94,17 @@ final class WRB_Checkout
             ]);
 
             if (! $booking_id) {
-                foreach ($created as $id) {
+                // Undo this pass fully, so a retry reserves every tour again.
+                foreach ($created as $created_item_id => $id) {
                     $engine->update_booking_status($id, 'cancelled');
+                    $created_item = $order->get_item($created_item_id);
+                    $created_item->delete_meta_data('_wrb_booking_id');
+                    $created_item->delete_meta_data('_wrb_ticket_number');
+                    $created_item->save();
                 }
                 $this->stop_checkout($item->get_name());
             }
-            $created[] = $booking_id;
+            $created[$item_id] = $booking_id;
 
             $booking = $engine->get_booking($booking_id);
             if ($booking) {

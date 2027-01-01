@@ -10,7 +10,7 @@
  */
 defined('ABSPATH') || exit;
 // Only a plain CSS length, so the shortcode can't inject other styles.
-$height = preg_match('/^\d{1,4}(px|vh|rem|%)$/', (string) $atts['height']) ? $atts['height'] : '620px';
+$height = preg_match('/^\d{1,4}(\.\d{1,4})?(px|em|rem|vh|svh|lvh|dvh|vw|%)$/D', (string) $atts['height']) ? $atts['height'] : '620px';
 $extra_cls = esc_attr($atts['class']);
 $lat = isset($atts['lat']) ? esc_attr((string) $atts['lat']) : '';
 $lng = isset($atts['lng']) ? esc_attr((string) $atts['lng']) : '';
