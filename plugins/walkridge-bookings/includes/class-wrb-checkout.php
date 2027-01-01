@@ -16,6 +16,12 @@ final class WRB_Checkout
 {
     private static ?WRB_Checkout $instance = null;
 
+    /** Order that took seats in this request, and those bookings. */
+    private int $reserved_order = 0;
+
+    /** @var int[] */
+    private array $reserved_bookings = [];
+
     public static function instance(): self
     {
         if (self::$instance === null) {
@@ -34,6 +40,8 @@ final class WRB_Checkout
         add_action('woocommerce_store_api_checkout_order_processed', [$this, 'create_bookings_for_order']);
         // Paying an existing order from the classic pay page skips both hooks above.
         add_action('woocommerce_before_pay_action', [$this, 'reserve_before_payment']);
+        add_action('woocommerce_after_pay_action', [$this, 'release_unpaid_retry']);
+        add_filter('rest_post_dispatch', [$this, 'release_after_rest_error']);
         add_action('wrb_booking_over_capacity', [$this, 'note_over_capacity']);
         // Mirror order status → booking status.
         add_action('woocommerce_order_status_changed', [$this, 'sync_order_status'], 10, 4);
@@ -77,9 +85,16 @@ final class WRB_Checkout
             }
 
             $slot_id = (int) $item->get_meta('_wrb_slot_id', true);
-            if (! $slot_id && doing_action('woocommerce_before_pay_action')) {
+            if (! $slot_id && (doing_action('woocommerce_before_pay_action') || $order->get_created_via() === 'admin')) {
                 continue; // staff made this order by hand without a departure, so there are no seats to take
             }
+            $slot = WRB_DB::instance()->get_slot($slot_id);
+            if ($slot && ! WRB_DB::is_upcoming($slot)) {
+                $this->undo_bookings($created);
+                /* translators: %s: tour name */
+                $this->stop_checkout(sprintf(__('That departure of %s has already left. You have not been charged. Please choose another departure.', 'wr-bookings'), $item->get_name()));
+            }
+
             $adults = (int) $item->get_meta('_wrb_adults', true);
             $children = (int) $item->get_meta('_wrb_children', true);
             $seniors = (int) $item->get_meta('_wrb_seniors', true);
@@ -99,15 +114,9 @@ final class WRB_Checkout
             ]);
 
             if (! $booking_id) {
-                // Undo this pass fully, so a retry reserves every tour again.
-                foreach ($created as $created_item_id => $id) {
-                    $engine->update_booking_status($id, 'cancelled');
-                    $created_item = $order->get_item($created_item_id);
-                    $created_item->delete_meta_data('_wrb_booking_id');
-                    $created_item->delete_meta_data('_wrb_ticket_number');
-                    $created_item->save();
-                }
-                $this->stop_checkout($item->get_name());
+                $this->undo_bookings($created);
+                /* translators: %s: tour name */
+                $this->stop_checkout(sprintf(__('Sorry, those seats on %s were just taken. You have not been charged. Please choose another departure.', 'wr-bookings'), $item->get_name()));
             }
             $created[$item_id] = $booking_id;
 
@@ -137,6 +146,8 @@ final class WRB_Checkout
             if ($order->has_status('failed')) {
                 $order->update_status('pending');
             }
+            $this->reserved_order = $order->get_id();
+            $this->reserved_bookings = $created;
         }
     }
 
@@ -148,6 +159,11 @@ final class WRB_Checkout
      */
     public function reserve_before_payment(WC_Order $order): void
     {
+        // WooCommerce checked the nonce, and is about to stop for the unticked terms box.
+        if (! empty($_POST['terms-field']) && empty($_POST['terms'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+            return;
+        }
+
         try {
             $this->create_bookings_for_order($order);
         } catch (Exception $e) {
@@ -156,15 +172,57 @@ final class WRB_Checkout
     }
 
     /**
+     * Give the seats back when a retry stopped before payment, such as no payment method
+     * chosen. WooCommerce redirects after a successful payment, so it never gets here.
+     * The order itself is left alone, so a payment landing right now isn't overwritten.
+     */
+    public function release_unpaid_retry(): void
+    {
+        $order = $this->reserved_order ? wc_get_order($this->reserved_order) : null; // the gateway may have changed the status
+        if ($order && $order->has_status('pending')) {
+            foreach ($this->reserved_bookings as $booking_id) {
+                WRB_DB::instance()->release_unpaid($booking_id);
+            }
+        }
+        $this->reserved_order = 0;
+        $this->reserved_bookings = [];
+    }
+
+    /**
+     * The same for the Checkout block, which answers a stopped payment with an error.
+     *
+     * @param  mixed  $response
+     * @return mixed
+     */
+    public function release_after_rest_error($response)
+    {
+        if ($response instanceof WP_HTTP_Response && $response->get_status() >= 400) {
+            $this->release_unpaid_retry();
+        }
+
+        return $response;
+    }
+
+    /**
+     * Undo the bookings made in this pass. Items keep their booking id, so a retry can
+     * replace it and a late payment can still confirm it.
+     *
+     * @param  int[]  $booking_ids
+     */
+    private function undo_bookings(array $booking_ids): void
+    {
+        foreach ($booking_ids as $booking_id) {
+            wrb_engine()->update_booking_status($booking_id, 'cancelled');
+        }
+    }
+
+    /**
      * Stop before payment. WooCommerce shows the message in both checkouts.
      *
      * @throws Exception Always.
      */
-    private function stop_checkout(string $tour): never
+    private function stop_checkout(string $message): never
     {
-        /* translators: %s: tour name */
-        $message = sprintf(__('Sorry, those seats on %s were just taken. You have not been charged. Please choose another departure.', 'wr-bookings'), $tour);
-
         if (doing_action('woocommerce_store_api_checkout_order_processed')
             && class_exists(RouteException::class)) {
             throw new RouteException('wrb_seats_taken', esc_html($message), 409);
@@ -331,7 +389,7 @@ final class WRB_Checkout
             <?php if ($t['balance'] > 0) { ?>
             <li class="hgb-ticket-balance">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-              <?php printf(esc_html__('Balance due at tour: %s', 'wr-bookings'), wc_price($t['balance'])); ?>
+              <?php printf(esc_html__('Balance due at tour: %s', 'wr-bookings'), wp_kses_post(wc_price($t['balance']))); ?>
             </li>
             <?php } ?>
           </ul>

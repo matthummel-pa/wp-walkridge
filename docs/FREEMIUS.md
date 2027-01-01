@@ -38,7 +38,7 @@ One-time setup in GitHub → Settings → Secrets and variables → Actions:
 Each release:
 
 1. Bump `Version:` in `style.css` and `Stable tag` in `readme.txt`, and add a `CHANGELOG.md` entry. If a companion plugin changed, bump its own `Version:` too, or buyers won't see an Update button.
-2. Merge to `main`, then push the tag yourself: `git tag v1.8.0 && git push origin v1.8.0`. A tag made by another workflow does not start this one.
+2. Merge to `main`, then push the tag yourself: `git tag v1.8.1 && git push origin v1.8.1`. A tag made by another workflow does not start this one.
 3. `release-freemius.yml` attaches the free zip to the GitHub Release and uploads the Pro zip to Freemius as pending. The repo is public, so the Pro zip is never attached.
 4. In Freemius → Deployment, install both generated zips on a test site, then set the version to Released.
 

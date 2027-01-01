@@ -86,7 +86,8 @@ final class WRB_DB
           UNIQUE KEY ticket_number (ticket_number)
         ) {$charset};");
 
-        update_option('wrb_db_version', WRB_VERSION);
+        // New sites only. An older version stays, so maybe_upgrade() still sees it.
+        add_option('wrb_db_version', WRB_VERSION);
     }
 
     /**
@@ -96,22 +97,22 @@ final class WRB_DB
      */
     public function maybe_upgrade(): void
     {
-        $from = (string) get_option('wrb_db_version', '0');
-        if (version_compare($from, '1.1.0', '>=')) {
+        if (version_compare((string) get_option('wrb_db_version', '0'), '1.1.0', '>=')) {
             return;
         }
 
-        // Requests can arrive together right after an update. The write names the old
-        // version, so only one of them recounts.
-        add_option('wrb_db_version', $from);
-        $claimed = $this->db->update(
-            $this->db->options,
-            ['option_value' => WRB_VERSION],
-            ['option_name' => 'wrb_db_version', 'option_value' => $from]
-        );
-        wp_cache_delete('wrb_db_version', 'options');
-        wp_cache_delete('alloptions', 'options');
-        if ($claimed !== 1) {
+        // Every request passes here before it can take a seat. Others wait for the first
+        // one to finish, so no booking is half made while the seats are counted.
+        $lock = $this->db->prefix.'wrb_upgrade';
+        if (in_array($this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s, 10)', $lock)), [null, '0', 0], true)) {
+            return; // busy or unavailable, so the next request tries again
+        }
+
+        // Read past the cache. The request we waited for may have done the work.
+        $saved = (string) $this->db->get_var("SELECT option_value FROM {$this->db->options} WHERE option_name = 'wrb_db_version'");
+        if (version_compare($saved ?: '0', '1.1.0', '>=')) {
+            $this->db->get_var($this->db->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+
             return;
         }
 
@@ -125,9 +126,10 @@ final class WRB_DB
                    AND b.adults + b.children + b.seniors > 0
              )"
         );
-        if ($done === false) {
-            update_option('wrb_db_version', $from); // try again on the next request
+        if ($done !== false) {
+            update_option('wrb_db_version', WRB_VERSION);
         }
+        $this->db->get_var($this->db->prepare('SELECT RELEASE_LOCK(%s)', $lock));
     }
 
     /* ── Slot CRUD ───────────────────────────────────────────────────────── */
@@ -372,6 +374,12 @@ final class WRB_DB
         }
     }
 
+    /** Give back an unpaid booking's seats. Does nothing if a payment confirmed it meanwhile. */
+    public function release_unpaid(int $id): void
+    {
+        $this->change_status($id, 'failed', 'pending');
+    }
+
     /**
      * Change a booking's status and move its seats. Cancelled and failed bookings hold
      * no seats. Everything else does.
@@ -379,14 +387,14 @@ final class WRB_DB
      * The write names the old status, so when two requests change the same booking at
      * once only one of them moves the seats.
      */
-    private function change_status(int $id, string $new): void
+    private function change_status(int $id, string $new, ?string $only_from = null): void
     {
         $released = ['cancelled', 'failed'];
         $is = in_array($new, $released, true);
 
         for ($try = 0; $try < 5; $try++) {
             $booking = $this->get_booking($id);
-            if (! $booking || $booking->status === $new) {
+            if (! $booking || $booking->status === $new || ($only_from !== null && $booking->status !== $only_from)) {
                 return;
             }
 

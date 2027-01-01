@@ -37,6 +37,7 @@ add_filter('the_content', function ($content) {
 
 /**
  * Hide any leftover encoded comments so they never render as body text.
+ * A match never starts or ends inside a tag, which would break its attributes open.
  *
  * @param  mixed  $content
  * @return mixed
@@ -47,7 +48,8 @@ add_filter('the_content', function ($content) {
     }
 
     $dash = '(?:--|&#8211;|&#x2013;|&ndash;|&#8212;|&#x2014;|&mdash;)';
-    $pattern = '/&lt;!'.$dash.'\s*(?:\/)?wp:.*?\/?'.$dash.'&gt;/si';
+    // The first half steps over whole tags. The comment itself may contain whole tags.
+    $pattern = '/<[^>]*>(*SKIP)(*FAIL)|&lt;!'.$dash.'\s*\/?wp:(?:[^<]|<[^>]*>)*?'.$dash.'&gt;/i';
     $stripped = preg_replace($pattern, '', $content);
 
     return is_string($stripped) ? $stripped : $content;
