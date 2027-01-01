@@ -353,12 +353,10 @@ final class WRB_Cart
         }
 
         // Hand the widget's fields to the same checks every other add-to-cart path uses.
-        foreach (['slot_id', 'adults', 'children', 'seniors', 'special_requests'] as $key) {
-            $_REQUEST['wrb_'.$key] = $_POST[$key] ?? ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- validated in booking_request(), sanitized in add_cart_item_data()
-            if ($key !== 'special_requests' && $_REQUEST['wrb_'.$key] === '') {
-                $_REQUEST['wrb_'.$key] = 0;
-            }
+        foreach (['slot_id', 'adults', 'children', 'seniors'] as $key) {
+            $_REQUEST['wrb_'.$key] = empty($_POST[$key]) ? 0 : sanitize_text_field(wp_unslash($_POST[$key])); // booking_request() rejects anything but a whole number
         }
+        $_REQUEST['wrb_special_requests'] = $_POST['special_requests'] ?? ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- unslashed and sanitized in add_cart_item_data()
 
         $ok = WC()->cart->add_to_cart($product_id, 1);
 
