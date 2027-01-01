@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 1.8.1 — 2027-01-01
+
+Security and booking fixes.
+
+- Security: content the theme repairs after WordPress escaped its block markup is cleaned again before it shows
+- Updated bundled Composer packages and the build tools. `composer audit` and `npm audit` report no known issues
+
+Walkridge Bookings 1.1.1
+
+- Guests can't pay a failed order for a departure that has already left
+- Seats taken back for a payment retry are released again if the guest hasn't ticked the terms box or chosen a payment method
+- The one-time seat recount finishes before new bookings start, and still runs if the plugin was deactivated during the update
+
 ## 1.8.0 — 2027-01-01
 
 Free and Pro editions, sold through Freemius.
