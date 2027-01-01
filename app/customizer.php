@@ -129,6 +129,10 @@ function wr_sanitize_checkbox($checked): bool
 }
 
 add_action('customize_register', function (WP_Customize_Manager $wp_customize) {
+    if (! wr_show_github_updater()) {
+        return;
+    }
+
     $wp_customize->add_section('wr_updates', [
         'title'       => __('Update Theme', 'walkridge'),
         'description' => __('Theme version and a link to Appearance → Update Theme for zip or GitHub installs.', 'walkridge'),

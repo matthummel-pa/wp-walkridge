@@ -2,7 +2,7 @@
 
 **Appearance → Update Theme** is the install screen. It is separate from Theme Settings. See also [Walkridge support](../SUPPORT.md).
 
-The current version is **1.7.2**.
+The current version is **1.8.0**. If you got Walkridge through Freemius (free or Pro), update from **Dashboard → Updates** instead. The screen below shows only when Freemius is off.
 
 ## What you see
 

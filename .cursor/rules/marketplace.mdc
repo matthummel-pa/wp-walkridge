@@ -18,11 +18,11 @@ This repo is a **concept Sage theme** for licensed-guide battlefield tours. WooC
 | **ThemeForest / Envato** | Same pack + concept/preview URL | Reviewers expect Customizer, child theme, docs, GPL assets, no dummy license |
 | **WordPress.org** | Theme zip only. No bundled plugins. `readme.txt` + `screenshot.png` (1200×900) | Sage + Acorn will likely fail first review. Lite / traffic listing later |
 
-Do **not** add Freemius, Envato banners, affiliate chrome, or “upgrade to Pro” nags.
+The own-site channel sells through Freemius, with a free and a Pro edition (Matt, Jan 2027; `docs/FREEMIUS.md`). Do **not** add Envato banners, affiliate chrome, or “upgrade to Pro” nags.
 
 ## Plugin territory
 
-- Theme zip: presentation + WooCommerce theme support. No companion plugin zips inside.
+- Theme zip: presentation + WooCommerce theme support. No companion plugin zips inside. The one exception is the Freemius Pro zip, which carries them in `app/pro__premium_only/plugins/`.
 - Bookings / Field Map: separate zips in the seller pack.
 - WooCommerce itself: install from WordPress.org.
 
@@ -44,7 +44,7 @@ Author credit (Matt Hummel / matthummel.com) must be removable via **Customize �
 
 ## Do not
 
-- Bundle Bookings / Field Map inside the theme zip
+- Bundle Bookings / Field Map inside the free, ThemeForest or WordPress.org zip
 - Add theme GA / SEO metaboxes
 - Leave unescaped `{!! $raw !!}` or unprefixed globals
 - Claim WordPress.org approval while this is still Sage

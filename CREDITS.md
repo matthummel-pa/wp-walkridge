@@ -27,6 +27,7 @@ License text: `resources/fonts/OFL.txt`
 |---------|--------|---------|--------|
 | Sage 11 (theme scaffold) | Roots | MIT | https://roots.io/sage/ |
 | Acorn (WP Illuminate container) | Roots | MIT | https://roots.io/acorn/ |
+| Freemius WordPress SDK | Freemius | GPL-3.0-only | https://github.com/Freemius/wordpress-sdk |
 | Tailwind CSS | Tailwind Labs | MIT | https://tailwindcss.com/ |
 | Vite | Evan You et al. | MIT | https://vitejs.dev/ |
 

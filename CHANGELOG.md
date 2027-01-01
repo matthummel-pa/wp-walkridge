@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.8.0 — 2027-01-01
+
+Free and Pro editions, sold through Freemius.
+
+- Freemius SDK for licenses and updates (product 48940)
+- Walkridge Pro adds Walkridge Bookings, Walkridge Field Map and the Block Generator. The free version keeps every block and layout
+- Appearance → Pro Plugins installs, updates and activates the two companion plugins
+- The GitHub updater is hidden when Freemius handles updates
+- Smaller download: about 11 MB, without docs images and dev files
+
 - Marketing README, SUPPORT, compass mark, and live screenshots for GitHub / ThemeForest (no theme zip on `main`)
 
 ## 1.7.2 — 2026-09-21

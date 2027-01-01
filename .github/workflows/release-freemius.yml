@@ -1,0 +1,99 @@
+# Tag push: build both zips, attach the FREE zip to the GitHub Release, and upload the Pro
+# zip to Freemius as a pending version. Customers see it only after its status is set to
+# Released in Freemius → Deployment.
+#
+# This repo is public, so the Pro zip is never attached to a release.
+#
+# Push the tag yourself (git push origin vX.Y.Z). A tag created by another workflow with
+# GITHUB_TOKEN does not start this one.
+#
+# Needs: secret FREEMIUS_API_TOKEN, variable FREEMIUS_PRODUCT_ID (48940). See docs/FREEMIUS.md.
+# A manual run builds and checks the zips and publishes nothing.
+
+name: Release (GitHub + Freemius)
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+concurrency:
+  group: freemius-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag matches style.css Version
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(sed -n 's/^Version:[[:space:]]*//p' style.css | head -n1 | tr -d '[:space:]')"
+          [[ "v$version" == "$TAG" ]] || { echo "::error::Tag $TAG does not match style.css Version $version"; exit 1; }
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build zips
+        run: bash bin/build-theme-zip.sh
+
+      - name: Check zips
+        run: |
+          pro="$(unzip -Z1 dist-theme/walkridge-pro.zip)"
+          free="$(unzip -Z1 dist-theme/walkridge-free.zip)"
+          for list in "$pro" "$free"; do
+            grep -qx 'walkridge/style.css' <<<"$list"
+            grep -qx 'walkridge/public/build/manifest.json' <<<"$list"
+            grep -qx 'walkridge/vendor/freemius/wordpress-sdk/start.php' <<<"$list"
+          done
+          for file in pro.php block-generator.php companion-plugins.php plugins/walkridge-bookings.zip plugins/walkridge-field-map.zip plugins/manifest.json; do
+            grep -qx "walkridge/app/pro__premium_only/$file" <<<"$pro"
+          done
+          if grep -v '^walkridge/vendor/' <<<"$free" | grep -q '__premium_only'; then
+            echo "::error::The free zip contains Pro files"; exit 1
+          fi
+          if unzip -p dist-theme/walkridge-pro.zip walkridge/functions.php | grep -q 'sk_'; then
+            echo "::error::functions.php contains a secret key"; exit 1
+          fi
+
+      - name: Attach the free zip to the GitHub Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist-theme/walkridge-free.zip
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+
+      - name: Upload Pro to Freemius (pending)
+        if: github.ref_type == 'tag'
+        env:
+          FREEMIUS_API_TOKEN: ${{ secrets.FREEMIUS_API_TOKEN }}
+          FREEMIUS_PRODUCT_ID: ${{ vars.FREEMIUS_PRODUCT_ID }}
+        run: |
+          if [[ -z "$FREEMIUS_API_TOKEN" || -z "$FREEMIUS_PRODUCT_ID" ]]; then
+            echo "::error title=Not uploaded to Freemius::Set the FREEMIUS_API_TOKEN secret and FREEMIUS_PRODUCT_ID variable, then re-run this job."
+            exit 1
+          fi
+          status="$(curl -sS -o response.json -w '%{http_code}' -X POST \
+            "https://api.freemius.com/v1/products/${FREEMIUS_PRODUCT_ID}/tags.json" \
+            -H "Authorization: Bearer ${FREEMIUS_API_TOKEN}" \
+            -F 'file=@dist-theme/walkridge-pro.zip;type=application/zip')"
+          if [[ "$status" != 2* ]]; then
+            echo "::error::Freemius answered HTTP $status"; cat response.json; exit 1
+          fi
+          echo "Uploaded. Release it from Freemius → Deployment." >> "$GITHUB_STEP_SUMMARY"

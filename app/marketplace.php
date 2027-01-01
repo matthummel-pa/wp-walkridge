@@ -89,7 +89,8 @@ function wr_render_setup_page(): void
     $customizer = admin_url('customize.php');
     $menusUrl = admin_url('nav-menus.php');
     $identityUrl = admin_url('themes.php?page=wr-theme-settings');
-    $updateUrl = admin_url('themes.php?page=wr-update-theme');
+    $githubUpdates = wr_show_github_updater();
+    $updateUrl = admin_url($githubUpdates ? 'themes.php?page=wr-update-theme' : 'update-core.php');
     $blocksUrl = admin_url('tools.php?page=wr-blocks');
     if (! function_exists('is_plugin_active')) {
         require_once ABSPATH.'wp-admin/includes/plugin.php';
@@ -102,7 +103,7 @@ function wr_render_setup_page(): void
     echo '<ol style="max-width:70ch;line-height:1.7">';
     echo '<li><a href="'.esc_url($identityUrl).'">'.esc_html__('Theme Settings', 'walkridge').'</a> — '.esc_html__('Graphical identity, contact desk, header, footer, and Advanced controls.', 'walkridge').'</li>';
     echo '<li><a href="'.esc_url($customizer).'">'.esc_html__('Customizer (advanced)', 'walkridge').'</a> — '.esc_html__('Live preview for the same identity mods. Logo also lives under Site Identity.', 'walkridge').'</li>';
-    echo '<li><a href="'.esc_url($updateUrl).'">'.esc_html__('Update Theme', 'walkridge').'</a> — '.esc_html__('Install a production zip or pull from GitHub.', 'walkridge').'</li>';
+    echo '<li><a href="'.esc_url($updateUrl).'">'.esc_html__('Update Theme', 'walkridge').'</a> — '.esc_html($githubUpdates ? __('Install a production zip or pull from GitHub.', 'walkridge') : __('New versions show up with your other WordPress updates.', 'walkridge')).'</li>';
     echo '<li><a href="'.esc_url($blocksUrl).'">'.esc_html__('Walkridge Blocks', 'walkridge').'</a> — '.esc_html__('Seed Home, Tours, Guides, Area, Contact, and Refund Policy as Gutenberg layouts.', 'walkridge').'</li>';
     echo '<li><a href="'.esc_url($menusUrl).'">'.esc_html__('Menus', 'walkridge').'</a> — ';
     echo ($hasPrimary && $hasFooter)
@@ -111,9 +112,13 @@ function wr_render_setup_page(): void
     echo '</li>';
     echo '<li>'.esc_html__('WooCommerce', 'walkridge').' — '.esc_html__('Install and activate WooCommerce, create tour products, and set the Shop page. Booking CTAs point at the shop.', 'walkridge').'</li>';
     echo '<li>'.esc_html__('Companion plugins', 'walkridge').' — ';
-    echo $bookingsActive
-        ? esc_html__('Walkridge Bookings is active.', 'walkridge')
-        : esc_html__('Install Walkridge Bookings (and optional Field Map) from the marketplace pack for date/slot checkout and the interactive map.', 'walkridge');
+    if ($bookingsActive) {
+        echo esc_html__('Walkridge Bookings is active.', 'walkridge');
+    } elseif (walkridge_is_pro()) {
+        echo '<a href="'.esc_url(admin_url('themes.php?page=wr-pro-plugins')).'">'.esc_html__('Install Bookings and Field Map', 'walkridge').'</a> '.esc_html__('for date and time slots and the interactive map.', 'walkridge');
+    } else {
+        echo esc_html__('Bookings and Field Map come with Walkridge Pro. Tours still sell as WooCommerce products without them.', 'walkridge');
+    }
     echo '</li>';
     echo '<li>'.esc_html__('Pages', 'walkridge').' — '.esc_html__('Publish Pages with slugs tours, guides, area, contact, and refund-policy, then seed Walkridge Gutenberg blocks.', 'walkridge').'</li>';
     echo '</ol>';

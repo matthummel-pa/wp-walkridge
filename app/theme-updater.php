@@ -8,6 +8,17 @@
  */
 const WR_GITHUB_RELEASES_REPO = 'matthummel-pa/wp-walkridge';
 
+/**
+ * Whether this install updates from GitHub Releases instead of Freemius.
+ *
+ * Freemius installs must not see GitHub builds, or a free site could be offered a
+ * different edition. Filter: walkridge/show_github_updater.
+ */
+function wr_show_github_updater(): bool
+{
+    return (bool) apply_filters('walkridge/show_github_updater', walkridge_fs() === null);
+}
+
 function wr_github_release_headers(): array
 {
     $headers = [
@@ -82,7 +93,7 @@ function wr_github_latest_release(): ?array
 }
 
 add_filter('pre_set_site_transient_update_themes', function ($transient) {
-    if (! is_object($transient)) {
+    if (! is_object($transient) || ! wr_show_github_updater()) {
         return $transient;
     }
 

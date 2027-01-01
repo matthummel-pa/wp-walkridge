@@ -25,6 +25,7 @@
   },
   "require": {
     "php": ">=8.3",
+    "freemius/wordpress-sdk": "^2.13",
     "roots/acorn": "^6.0"
   },
   "require-dev": {
