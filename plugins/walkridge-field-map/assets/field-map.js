@@ -185,11 +185,7 @@
     function open(id, from) {
       const marker = markers.get(id);
       if (!map || !marker) return;
-      if (marker.isPopupOpen()) {
-        opener = from || null;
-        marker.getPopup().getElement().querySelector('.wrfm__popup-title').focus({ preventScroll: true });
-        return;
-      }
+      map.closePopup(); // picking an open place again shows it from the start: focus, pan and scroll
       nextOpener = from || null;
       const show = () => marker.openPopup();
       if (monumentLayer && monumentLayer.hasLayer(marker)) {
