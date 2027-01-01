@@ -2,7 +2,7 @@
 Theme Name:         Walkridge
 Theme URI:          https://walkridge.matthummel.com/
 Description:        WooCommerce-ready Sage 11 theme for licensed-guide battlefield tours — bookable tours, guides, and area pages. Customizer identity, Blade + Tailwind + Vite. Concept demo by Matt Hummel.
-Version:            1.7.2
+Version:            1.8.0
 Author:             Matt Hummel
 Author URI:         https://matthummel.com/
 Text Domain:        walkridge
@@ -13,4 +13,8 @@ Requires PHP:       8.3
 Requires at least:  6.6
 Tested up to:       6.8
 Tags:               custom-logo, custom-menu, featured-images, footer-widgets, theme-options, translation-ready, threaded-comments, e-commerce, one-column
+
+Freemius builds the free version from the Pro zip. It drops the folder listed
+here, and every file whose name ends in __premium_only (docs/FREEMIUS.md).
+@fs_premium_only /app/pro__premium_only/
 */

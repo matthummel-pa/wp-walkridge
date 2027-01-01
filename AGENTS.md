@@ -2,7 +2,7 @@
 
 A [Roots Sage 11](https://roots.io/sage/) theme (Blade + Tailwind CSS v4 + Vite 8, powered by Acorn) for **licensed-guide battlefield tours**. Live site: [walkridge.matthummel.com](https://walkridge.matthummel.com/). GitHub repo: [`matthummel-pa/wp-walkridge`](https://github.com/matthummel-pa/wp-walkridge).
 
-Buyer-facing pitch: [`README.md`](README.md). Support (install, Theme Settings, Woo, troubleshooting): [`SUPPORT.md`](SUPPORT.md). Theme version: **1.7.2**. Demo phones are `555`; demo email is `@walkridge.test`. Portfolio (not a theme shop): [matthummel.com/projects/walkridge](https://matthummel.com/projects/walkridge/).
+Buyer-facing pitch: [`README.md`](README.md). Support (install, Theme Settings, Woo, troubleshooting): [`SUPPORT.md`](SUPPORT.md). Theme version: **1.8.0**. Demo phones are `555`; demo email is `@walkridge.test`. Portfolio (not a theme shop): [matthummel.com/projects/walkridge](https://matthummel.com/projects/walkridge/).
 
 ## Cursor Cloud
 
@@ -67,5 +67,5 @@ npm run dev
 
 ### Packaging
 
-- Theme zip: `bin/build-theme-zip.sh` → `dist-theme/walkridge.zip` (gitignored; ship via GitHub Releases, not `main`)
+- Theme zips: `bin/build-theme-zip.sh` → `dist-theme/walkridge-pro.zip` (Freemius only, never on GitHub) and `dist-theme/walkridge-free.zip`. See `docs/FREEMIUS.md`
 - Marketplace screenshots: `docs/marketplace/screenshots/`

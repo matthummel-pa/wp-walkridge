@@ -83,7 +83,7 @@ Most "tour" themes are magazine skins with a contact form taped on: tours are po
 
 Home Hero (stats, path cards, marquee), Page Intro, Info Strip, About Split, Pathway Cards, Timeline (three battle days), Tour Grid, Card Grid, Guest Reviews, Journal Cards, Book Band, Copy Section, Refund Policy (dates, windows, contact), Area Map (photo pin, embed, or Field Map), Area Facts, Town Grid, CTA Band, Contact Desk, FAQ List, Guide Roster, Section Heading, Custom — each a `block.json` folder under [`blocks/`](blocks/) with shared inspector options ([`app/block-options.php`](app/block-options.php)). Full list and page roles: [`docs/BLOCKS.md`](docs/BLOCKS.md).
 
-- **Block Generator** (Tools → Block Generator): custom blocks without writing PHP.
+- **Block Generator** (Tools → Block Generator, Walkridge Pro): custom blocks without writing PHP.
 - **Seeded layouts**: `wr_demo_layouts` versions re-seed pages safely and repair encoded block comments from older saves.
 </details>
 

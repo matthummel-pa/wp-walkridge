@@ -143,7 +143,8 @@ function wr_render_theme_settings_page(): void
     $accent = (string) get_theme_mod('wr_accent_color', '');
     $customizer = admin_url('customize.php');
     $identityUrl = add_query_arg('autofocus[section]', 'wr_identity', $customizer);
-    $updateUrl = admin_url('themes.php?page=wr-update-theme');
+    $githubUpdates = wr_show_github_updater();
+    $updateUrl = admin_url($githubUpdates ? 'themes.php?page=wr-update-theme' : 'update-core.php');
     $blocksUrl = admin_url('tools.php?page=wr-blocks');
     $siteUrl = home_url('/');
 
@@ -273,7 +274,9 @@ function wr_render_theme_settings_page(): void
     echo '<ul class="wr-settings__deep">';
     echo '<li><a href="'.esc_url($identityUrl).'">'.esc_html__('Identity section', 'walkridge').'</a></li>';
     echo '<li><a href="'.esc_url(add_query_arg('autofocus[section]', 'title_tagline', $customizer)).'">'.esc_html__('Site Identity / logo', 'walkridge').'</a></li>';
-    echo '<li><a href="'.esc_url(add_query_arg('autofocus[section]', 'wr_updates', $customizer)).'">'.esc_html__('Update Theme (Customizer card)', 'walkridge').'</a></li>';
+    if ($githubUpdates) {
+        echo '<li><a href="'.esc_url(add_query_arg('autofocus[section]', 'wr_updates', $customizer)).'">'.esc_html__('Update Theme (Customizer card)', 'walkridge').'</a></li>';
+    }
     echo '<li><a href="'.esc_url(admin_url('nav-menus.php')).'">'.esc_html__('Menus', 'walkridge').'</a></li>';
     echo '</ul>';
     echo '</section>';
@@ -287,8 +290,10 @@ function wr_render_theme_settings_page(): void
 
     echo '<section class="wr-card">';
     echo '<h2>'.esc_html__('Updates', 'walkridge').'</h2>';
-    echo '<p>'.esc_html__('Install a production zip or pull from GitHub on the Update Theme screen. Marketplace zips already include vendor and compiled assets.', 'walkridge').'</p>';
-    echo '<p><a class="button button-primary" href="'.esc_url($updateUrl).'">'.esc_html__('Open Update Theme', 'walkridge').'</a></p>';
+    echo '<p>'.esc_html($githubUpdates
+        ? __('Install a production zip or pull from GitHub on the Update Theme screen. Marketplace zips already include vendor and compiled assets.', 'walkridge')
+        : __('New versions show up with your other WordPress updates. Walkridge Pro needs an active license to get them.', 'walkridge')).'</p>';
+    echo '<p><a class="button button-primary" href="'.esc_url($updateUrl).'">'.esc_html($githubUpdates ? __('Open Update Theme', 'walkridge') : __('Check for updates', 'walkridge')).'</a></p>';
     echo '</section>';
 
     echo '</div></details>';
