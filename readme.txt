@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: e-commerce, custom-logo, custom-menu, featured-images, footer-widgets, theme-options, translation-ready, one-column, threaded-comments
@@ -114,6 +114,11 @@ Original compass mark (header/footer SVG; also `docs/brand/walkridge-mark.svg`):
 * Palette sample: slate `#0c1218` / `#17212c`, gold `#e0be72`, parchment `#f7f1e3`
 
 == Changelog ==
+
+= 1.8.1 =
+* Security: repaired block content is cleaned again before it shows
+* Updated bundled PHP packages
+* Walkridge Bookings 1.1.1: safer payment retries and seat counts
 
 = 1.8.0 =
 * Free and Pro editions through Freemius

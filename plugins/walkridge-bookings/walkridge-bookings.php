@@ -6,7 +6,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
  * Plugin Name:     Walkridge Bookings
  * Plugin URI:      https://github.com/matthummel-pa/wp-walkridge
  * Description:     Tour bookings for WooCommerce: date and time slots, party-size pricing, deposits, seat limits and ticket numbers.
- * Version:         1.1.0
+ * Version:         1.1.1
  * Author:          Ridges & Valleys Studio
  * License:         GPLv2 or later
  * License URI:     https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,7 +20,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 defined('ABSPATH') || exit;
 
 /* ── Constants ──────────────────────────────────────────────────────────── */
-define('WRB_VERSION', '1.1.0');
+define('WRB_VERSION', '1.1.1');
 define('WRB_FILE', __FILE__);
 define('WRB_DIR', plugin_dir_path(__FILE__));
 define('WRB_URL', plugin_dir_url(__FILE__));
