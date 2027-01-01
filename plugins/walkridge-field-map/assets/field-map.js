@@ -234,6 +234,7 @@
       places.forEach((p) => addMarker(p, L.divIcon({ className: 'wrfm__pin wrfm-c' + p.color, html: String(p.num), iconSize: [32, 32] }), p.category, map));
 
       map.on('popupopen', (e) => {
+        lastPick++; // whatever was still zooming is out of date now
         opener = nextOpener;
         nextOpener = null;
         markStopButtons();
