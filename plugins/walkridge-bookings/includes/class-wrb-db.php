@@ -102,7 +102,7 @@ final class WRB_DB
         }
 
         // Requests can arrive together right after an update. The write names the old
-        // version, so only one of them recounts and a late one can't undo new bookings.
+        // version, so only one of them recounts.
         add_option('wrb_db_version', $from);
         $claimed = $this->db->update(
             $this->db->options,

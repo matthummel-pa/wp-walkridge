@@ -77,6 +77,9 @@ final class WRB_Checkout
             }
 
             $slot_id = (int) $item->get_meta('_wrb_slot_id', true);
+            if (! $slot_id && doing_action('woocommerce_before_pay_action')) {
+                continue; // staff made this order by hand without a departure, so there are no seats to take
+            }
             $adults = (int) $item->get_meta('_wrb_adults', true);
             $children = (int) $item->get_meta('_wrb_children', true);
             $seniors = (int) $item->get_meta('_wrb_seniors', true);
