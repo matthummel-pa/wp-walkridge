@@ -89,7 +89,13 @@
         }),
       }).addTo(map);
       marker.getElement().setAttribute('aria-label', sprintf(__('Edit pin %1$d, %2$s', 'wr-field-map'), i + 1, place.title));
-      marker.on('click', () => edit(place));
+      marker.on('click', () => edit(place, true));
+      // Leaflet doesn't turn Enter into a click on a pin without a popup.
+      marker.on('keypress', (e) => {
+        if (e.originalEvent.key !== 'Enter') return;
+        e.originalEvent.preventDefault();
+        edit(place, true);
+      });
       marker.on('dragend', () => {
         const at = marker.getLatLng().wrap();
         place.lat = round(at.lat);
@@ -140,6 +146,9 @@
     if (focus) { $('title').focus(); $('title').select(); }
   }
 
+  // Moving the map changes what gets saved when the view is "the area the map above shows".
+  map.on('moveend', () => { if (form.elements.view.value === 'current') dirty = true; });
+
   /* ── Edit ─────────────────────────────────────────────── */
 
   $('pins').addEventListener('click', (e) => {
@@ -187,6 +196,7 @@
   /* ── Find an address (one request per click, as Nominatim asks) ── */
 
   function find() {
+    if ($('find').disabled) return; // Enter in the box calls this too
     const words = $('address').value.trim();
     if (!words) { $('address').focus(); return; }
     $('find').disabled = true;
@@ -235,6 +245,10 @@
     if (!file) return;
     try {
       const all = JSON.parse(await file.text()).places;
+      if (document.querySelector('.wrfm-admin').inert) {
+        say(__('Wait for the save to finish, then choose the file again.', 'wr-field-map'), true);
+        return;
+      }
       const found = all.filter((p) => p && typeof p.title === 'string' && p.title && Number.isFinite(p.lat) && Number.isFinite(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180);
       if (!found.length || found.length > saved.max) throw new Error();
       const skipped = all.length - found.length;
@@ -285,6 +299,11 @@
     }).then((stored) => {
       places = stored.places;
       current = places[index] || null;
+      settings.forEach((input) => {
+        const value = stored.settings[input.dataset.setting];
+        if (input.type === 'checkbox') input.checked = value;
+        else input.value = value;
+      });
       fill();
       draw();
       dirty = false;

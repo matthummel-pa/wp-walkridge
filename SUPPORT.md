@@ -133,7 +133,7 @@ After you activate your license, go to **Appearance → Pro Plugins** to install
 
 Shortcode options: `height="480px"`, `category="Parking"`, `heading="no"`, `list="no"`, and `lat`, `lng` and `zoom` to open on one spot.
 
-Guests can add places to **My stops**, open the route in Google Maps, and print the list or save it as a PDF. The list stays in their own browser.
+Guests can add places to **My stops**, open the route in Google Maps (in parts after five stops, because of a limit on phones), and print the list or save it as a PDF. The list stays in their own browser.
 
 Map images come from OpenStreetMap, so a visitor's browser contacts its servers when the map comes near the screen. The optional satellite view uses Esri. Address search in the editor uses Nominatim. Mention these in your privacy policy. OpenStreetMap's free tiles are meant for modest traffic; a busy site can switch to another provider with the `wrfm_tiles` filter.
 

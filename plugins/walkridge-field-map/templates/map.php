@@ -14,7 +14,7 @@
  */
 defined('ABSPATH') || exit;
 
-$categories = array_values(array_unique(array_filter(array_column($places, 'category'))));
+$categories = array_values(array_unique(array_filter(array_column($places, 'category'), 'strlen')));
 $color = fn (string $category): int => ((int) array_search($category, $categories, true)) % 6;
 $map_label = $settings['heading'] !== '' ? $settings['heading'] : __('Map of our stops', 'wr-field-map');
 $stops = $settings['stops'] && $show_list;
@@ -95,7 +95,7 @@ $data = [
             <h3 id="<?php echo esc_attr($id); ?>-stops"><?php esc_html_e('My stops', 'wr-field-map'); ?> (<span data-wrfm-stop-count>0</span>)</h3>
             <ol data-wrfm-stop-list></ol>
             <p class="wrfm__actions">
-              <a class="wrfm__btn" data-wrfm-route href="https://www.google.com/maps" target="_blank" rel="noopener"><?php esc_html_e('Open route in Google Maps', 'wr-field-map'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'wr-field-map'); ?></span></a>
+              <span class="wrfm__routes" data-wrfm-routes></span>
               <button type="button" class="wrfm__btn wrfm__btn--quiet" data-wrfm-print><?php esc_html_e('Print or save as PDF', 'wr-field-map'); ?></button>
             </p>
           </section>

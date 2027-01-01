@@ -134,6 +134,9 @@ final class WRFM_Plugin
             'monuments' => __('Monuments', 'wr-field-map'),
             /* translators: %d: number of monuments */
             'cluster' => __('%d monuments. Zoom in.', 'wr-field-map'),
+            'route' => __('Open route in Google Maps', 'wr-field-map'),
+            /* translators: 1: first stop number, 2: last stop number */
+            'routePart' => __('Google Maps: stops %1$d to %2$d', 'wr-field-map'),
             'myStops' => __('My stops', 'wr-field-map'),
         ]);
     }

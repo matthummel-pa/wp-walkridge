@@ -69,7 +69,7 @@
 .wrfm__btn:disabled { opacity: 0.45; cursor: default; text-decoration: none; }
 .wrfm__btn[aria-pressed="true"] { background: var(--wrfm-accent); border-color: var(--wrfm-accent); color: var(--wrfm-on-accent); }
 .wrfm__btn[aria-pressed="true"][data-stop]::before { content: "✓"; margin-right: 0.4em; }
-.wrfm__actions, .wrfm__row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.wrfm__actions, .wrfm__row-actions, .wrfm__routes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .wrfm :focus-visible { outline: 3px solid var(--wrfm-ink); outline-offset: 2px; }
 .wrfm__map :focus-visible { outline-color: #14100a; box-shadow: 0 0 0 2px #fff; }
 .wrfm__map .wrfm__popup-title:focus { outline: none; box-shadow: none; }

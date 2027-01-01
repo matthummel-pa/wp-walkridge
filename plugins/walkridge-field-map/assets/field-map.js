@@ -4,7 +4,7 @@
 
   const text = window.wrfmText || {};
   const STOPS_KEY = 'wrfm-stops';
-  const MAX_STOPS = 10; // start, end and eight in between, which a Google Maps link can carry
+  const MAX_STOPS = 10;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /** Build an element. Text is always set as text, never as HTML. */
@@ -44,7 +44,8 @@
     let monumentLayer = null;
     let monuments = [];
     let stops = data.stops ? readStops().map((s) => byId.get(s.id) || s) : [];
-    let opener = null;
+    let opener = null; // what opened the popup on show
+    let nextOpener = null; // the same for the popup about to show
 
     const say = (message) => { if ($('status')) $('status').textContent = message; };
 
@@ -114,9 +115,31 @@
       }));
 
       if (!stops.length) return;
-      const last = stops[stops.length - 1];
-      const middle = stops.slice(1, -1).map(point).join('|');
-      $('route').href = directionsUrl(last) + (stops.length > 1 ? '&origin=' + encodeURIComponent(point(stops[0])) : '') + (middle ? '&waypoints=' + encodeURIComponent(middle) : '');
+      $('routes').replaceChildren(...routeLegs().map(([from, to, all]) => el('a', {
+        className: 'wrfm__btn',
+        href: routeUrl(stops.slice(from, to + 1)),
+        target: '_blank',
+        rel: 'noopener',
+      }, [all ? text.route : text.routePart.replace('%1$d', from + 1).replace('%2$d', to + 1), hidden(text.newTab)])));
+    }
+
+    /** Google Maps on a phone takes a start, an end and three stops between, so longer lists get one link per part. */
+    function routeLegs() {
+      const legs = [];
+      let from = 0;
+      do {
+        const to = Math.min(from + 4, stops.length - 1);
+        legs.push([from, to, stops.length <= 5]);
+        from = to;
+      } while (from < stops.length - 1);
+      return legs;
+    }
+
+    function routeUrl(leg) {
+      const middle = leg.slice(1, -1).map(point).join('|');
+      return directionsUrl(leg[leg.length - 1])
+        + (leg.length > 1 ? '&origin=' + encodeURIComponent(point(leg[0])) : '')
+        + (middle ? '&waypoints=' + encodeURIComponent(middle) : '');
     }
 
     /** Print from a hidden frame, so pop-up blockers can't stop it. */
@@ -162,7 +185,7 @@
     function open(id, from) {
       const marker = markers.get(id);
       if (!map || !marker) return;
-      opener = from || null;
+      nextOpener = from || null;
       const show = () => marker.openPopup();
       if (monumentLayer && monumentLayer.hasLayer(marker)) {
         monumentLayer.zoomToShowLayer(marker, show);
@@ -207,6 +230,8 @@
       places.forEach((p) => addMarker(p, L.divIcon({ className: 'wrfm__pin wrfm-c' + p.color, html: String(p.num), iconSize: [32, 32] }), p.category, map));
 
       map.on('popupopen', (e) => {
+        opener = nextOpener;
+        nextOpener = null;
         markStopButtons();
         const id = [...markers].find(([, m]) => m === e.popup._source);
         rows.forEach((row, key) => row.classList.toggle('is-active', !!id && key === id[0]));
@@ -214,13 +239,16 @@
       });
       map.on('popupclose', (e) => {
         rows.forEach((row) => row.classList.remove('is-active'));
-        // Give focus back to whatever opened the popup, if it was still inside.
+        // Give focus back to whatever opened the popup. Without animation the popup is already gone here, and focus is on the body.
+        const active = document.activeElement;
         const pin = e.popup._source && e.popup._source.getElement();
-        if (e.popup.getElement().contains(document.activeElement)) (opener || pin || $('map')).focus({ preventScroll: true });
+        if (!active || active === document.body || e.popup.getElement().contains(active)) (opener || pin || $('map')).focus({ preventScroll: true });
         opener = null;
       });
       $('map').addEventListener('keydown', (e) => { if (e.key === 'Escape') map.closePopup(); });
 
+      // The guest may have filtered the list before the map was drawn.
+      if ((search && search.value) || (category && category.value)) filter();
       if (data.monuments) loadMonuments();
       new ResizeObserver(() => map.invalidateSize({ animate: false })).observe($('map'));
     }
@@ -244,7 +272,7 @@
 
     function loadMonuments() {
       fetch(data.monuments).then((r) => (r.ok ? r.json() : Promise.reject())).then((found) => {
-        monuments = found.monuments.map(([id, title, lat, lng]) => ({ id, title, lat, lng }));
+        monuments = found.monuments.map(([id, title, lat, lng]) => ({ id: 'm:' + id, title, lat, lng })); // a saved pin id can't contain a colon
         if (!monuments.length) return;
         monumentLayer = L.markerClusterGroup({
           showCoverageOnHover: false,

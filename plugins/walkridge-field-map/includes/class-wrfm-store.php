@@ -137,6 +137,9 @@ final class WRFM_Store
                 continue;
             }
 
+            // Anything that isn't plain text or a number counts as missing.
+            $p = array_filter($p, 'is_scalar');
+
             $title = sanitize_text_field((string) ($p['title'] ?? ''));
             $point = self::clean_point($p);
             if ($title === '' || $point === null) {
