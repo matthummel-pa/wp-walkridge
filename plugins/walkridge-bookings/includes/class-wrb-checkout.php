@@ -32,6 +32,8 @@ final class WRB_Checkout
         // The first is classic checkout, the second is the Checkout block. Both run before payment.
         add_action('woocommerce_checkout_order_created', [$this, 'create_bookings_for_order']);
         add_action('woocommerce_store_api_checkout_order_processed', [$this, 'create_bookings_for_order']);
+        // Paying an existing order from the classic pay page skips both hooks above.
+        add_action('woocommerce_before_pay_action', [$this, 'reserve_before_payment']);
         add_action('wrb_booking_over_capacity', [$this, 'note_over_capacity']);
         // Mirror order status → booking status.
         add_action('woocommerce_order_status_changed', [$this, 'sync_order_status'], 10, 4);
@@ -75,6 +77,9 @@ final class WRB_Checkout
             }
 
             $slot_id = (int) $item->get_meta('_wrb_slot_id', true);
+            if (! $slot_id && doing_action('woocommerce_before_pay_action')) {
+                continue; // staff made this order by hand without a departure, so there are no seats to take
+            }
             $adults = (int) $item->get_meta('_wrb_adults', true);
             $children = (int) $item->get_meta('_wrb_children', true);
             $seniors = (int) $item->get_meta('_wrb_seniors', true);
@@ -126,6 +131,27 @@ final class WRB_Checkout
         if ($created) {
             $order->update_meta_data('_wrb_total_balance_due', $balance_total);
             $order->save_meta_data();
+
+            // Retrying a failed order. Move it back to pending, so a second decline is a
+            // status change and releases these seats again.
+            if ($order->has_status('failed')) {
+                $order->update_status('pending');
+            }
+        }
+    }
+
+    /**
+     * Take back released seats before an existing order is paid, or stop the payment.
+     *
+     * WooCommerce fires this outside its own try block, and skips the gateway when there
+     * is an error notice.
+     */
+    public function reserve_before_payment(WC_Order $order): void
+    {
+        try {
+            $this->create_bookings_for_order($order);
+        } catch (Exception $e) {
+            wc_add_notice($e->getMessage(), 'error');
         }
     }
 
@@ -181,7 +207,10 @@ final class WRB_Checkout
             $booking_id = (int) $item->get_meta('_wrb_booking_id', true);
             if ($booking_id) {
                 $engine->update_booking_status($booking_id, $booking_status);
-                do_action('wrb_booking_status_changed', $booking_id, $booking_status, $order);
+                // A booking whose seats were resold stays released, so only report a change that stuck.
+                if (($engine->get_booking($booking_id)->status ?? '') === $booking_status) {
+                    do_action('wrb_booking_status_changed', $booking_id, $booking_status, $order);
+                }
             }
         }
     }

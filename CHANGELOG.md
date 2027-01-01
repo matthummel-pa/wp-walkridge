@@ -2,19 +2,32 @@
 
 ## Unreleased
 
+## 1.8.0 — 2027-01-01
+
+Free and Pro editions, sold through Freemius.
+
+- Freemius SDK for licenses and updates (product 48940)
+- Walkridge Pro adds Walkridge Bookings, Walkridge Field Map and the Block Generator. The free version keeps every block and layout
+- Appearance → Pro Plugins installs, updates and activates the two companion plugins
+- The GitHub updater is hidden when Freemius handles updates
+- Smaller download: about 11 MB, without docs images and dev files
+
 Activating the theme no longer adds, replaces or publishes anything.
 
 - Fixed: activation and ordinary admin requests could replace the content of Home, Tours, Guides, Area, Contact and Refund Policy pages, publish drafts, and add demo tours to the shop
 - Demo pages and tours are now added as drafts, only from Theme Settings → Advanced or Tools → Walkridge Blocks. Existing pages are never changed
 - Moving old page fields into blocks now only touches pages with no content, and keeps the old fields
 - The theme no longer creates menus, sets the front page, or sets the WooCommerce refund page
+- Fixed: an empty space at the start of the WooCommerce tour grid
+- New screenshots, and the README and support guide now cover Free and Pro
 
 Walkridge Bookings 1.1.0
 
 - Security: tours could be added to the cart with no slot, a wrong or past slot, zero or negative guests, or more guests than seats. Every route into the cart now uses one check, and the cart is checked again before payment
 - Seats are reserved in one step before payment, so two guests can't buy the last one
 - Bookings made through the Checkout block are now saved and take seats
-- Failed orders give their seats back. An order paid after its seats were resold gets an "Over capacity" note. Seat counts are corrected once when you update
+- Failed orders give their seats back. Retrying the payment takes them again, or stops before the guest is charged if they were resold. A payment already under way when that happens gets an "Over capacity" note
+- Seat counts are corrected once when you update
 - Tickets and emails say "awaiting payment" until the order is paid
 - The cancellation policy you set now shows in the booking widget, which used to promise "Full refund 24+ hours" on every site
 - Shop managers can save booking settings
@@ -31,18 +44,6 @@ Theme permissions and releases
 
 - The GitHub installers need the update and install themes permissions
 - Release workflow actions are pinned to exact commits
-
-## 1.8.0 — 2027-01-01
-
-Free and Pro editions, sold through Freemius.
-
-- Freemius SDK for licenses and updates (product 48940)
-- Walkridge Pro adds Walkridge Bookings, Walkridge Field Map and the Block Generator. The free version keeps every block and layout
-- Appearance → Pro Plugins installs, updates and activates the two companion plugins
-- The GitHub updater is hidden when Freemius handles updates
-- Smaller download: about 11 MB, without docs images and dev files
-
-- Marketing README, SUPPORT, compass mark, and live screenshots for GitHub / ThemeForest (no theme zip on `main`)
 
 ## 1.7.2 — 2026-09-21
 

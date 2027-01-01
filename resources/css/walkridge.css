@@ -1976,6 +1976,14 @@ select:focus-visible,
   .woocommerce-page ul.products { grid-template-columns: 1fr; }
 }
 
+/* WooCommerce's clearfix pseudo-elements would each take a grid cell. */
+.woocommerce ul.products::before,
+.woocommerce ul.products::after,
+.woocommerce-page ul.products::before,
+.woocommerce-page ul.products::after {
+  display: none !important;
+}
+
 /* Override default WC column width float classes */
 .woocommerce ul.products li.product,
 .woocommerce-page ul.products li.product {

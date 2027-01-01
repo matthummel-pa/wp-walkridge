@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/matthummel-pa/wp-walkridge/actions/workflows/wp-review.yml"><img src="https://github.com/matthummel-pa/wp-walkridge/actions/workflows/wp-review.yml/badge.svg" alt="WP Review" /></a>
   <a href="https://github.com/matthummel-pa/wp-walkridge/releases"><img src="https://img.shields.io/github/v/release/matthummel-pa/wp-walkridge?label=release&color=6b521f" alt="Latest release" /></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.7.2-c4a35a" alt="Version 1.7.2" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.8.0-c4a35a" alt="Version 1.8.0" /></a>
   <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.3+" />
   <img src="https://img.shields.io/badge/WordPress-6.6%2B-21759B?logo=wordpress&logoColor=white" alt="WordPress 6.6+" />
   <img src="https://img.shields.io/badge/WooCommerce-ready-96588A?logo=woocommerce&logoColor=white" alt="WooCommerce ready" />
@@ -24,10 +24,11 @@ This README is for **buyers** comparing tour themes, **developers** extending or
 | **Live demo** | [walkridge.matthummel.com](https://walkridge.matthummel.com/) — concept data (`555` phones, `@walkridge.test` emails; not a licensed concession or live payment desk) |
 | **Project page** | [matthummel.com/projects/walkridge](https://matthummel.com/projects/walkridge/) · [SUPPORT.md](SUPPORT.md) · [issues](https://github.com/matthummel-pa/wp-walkridge/issues) |
 | **Stack** | Sage 11 · Acorn 6 · Blade · Tailwind CSS v4 · Vite 8 · WooCommerce · PHP 8.3+ · WordPress 6.6+ |
-| **Size** | 14 PHP modules (~4k lines) · 30 Blade templates + WooCommerce overrides · 22 Gutenberg blocks · 49 Theme Settings + 8 Customizer fields · ~3.4k lines of CSS |
-| **History** | 40 commits on 8 working days · 14 releases (1.0.0 → 1.7.2, Sep 6 → Sep 21, 2026) · 7 release tags |
+| **Editions** | **Free**: the full theme, all 22 blocks, WooCommerce tours · **Pro**: adds Walkridge Bookings, Walkridge Field Map and the Block Generator |
+| **Size** | 16 PHP modules (~4k lines) · 30 Blade templates + WooCommerce overrides · 22 Gutenberg blocks · 49 Theme Settings + 8 Customizer fields · ~3.4k lines of CSS |
+| **History** | First commit Sep 6, 2026 · version 1.8.0 (Jan 1, 2027) · [full changelog](CHANGELOG.md) |
 | **Quality gates** | `wp-review` (WordPress Coding Standards on changed lines) · Pint · PHPStan config · Vite build · live WCAG 2.2 pass each release |
-| **Ships as** | Compiled `walkridge.zip` on GitHub Releases (buyers never run Composer or npm) · optional child theme · optional Bookings and Field Map plugins |
+| **Ships as** | Compiled zips (buyers never run Composer or npm): free on GitHub Releases, Pro through Freemius · starter child theme |
 | **License** | [GPLv2 or later](LICENSE.md) · Sage and Acorn remain MIT |
 
 <table>
@@ -73,8 +74,8 @@ Most "tour" themes are magazine skins with a contact form taped on: tours are po
 | **Pages are blocks** | Home, Tours, Guides, Area, Contact, and Refund Policy render from Gutenberg (`the_content()`) using 22 Walkridge blocks. **Tools → Walkridge Blocks** adds every layout as a draft page. |
 | **Identity is a setting** | Brand, logo, phone, email, hours, header CTA, social, light/dark default, demo badge — **Appearance → Theme Settings**. No code for the office. |
 | **Light first, WCAG 2.2** | Parchment first paint, gold-800 links, visible focus, 44 px targets, skip link, named payment marks, text star ratings. Dark is a toggle, not the default. |
-| **Compiled zip** | Buyers upload one `walkridge.zip` with `public/build` and production `vendor/`. Composer and npm never run on the host. |
-| **Optional, not bundled** | Walkridge Bookings and Walkridge Field Map are separate plugins so the theme stays inside WordPress.org / ThemeForest rules. |
+| **Compiled zip** | Buyers upload one theme zip with `public/build` and production `vendor/`. Composer and npm never run on the host. |
+| **Bookings stay a plugin** | Walkridge Bookings and Walkridge Field Map come with Pro and install from **Appearance → Pro Plugins**. They are real plugins, so bookings survive a theme change. |
 
 ## Features
 
@@ -114,14 +115,15 @@ Home Hero (stats, path cards, marquee), Page Intro, Info Strip, About Split, Pat
 <details open>
 <summary><strong>Operations</strong></summary>
 
-- **Appearance → Update Theme**: install the latest GitHub Release zip or upload one; WordPress also shows **Update now** when a newer release exists ([`docs/UPDATE-THEME.md`](docs/UPDATE-THEME.md)).
+- **Updates**: new versions show under **Dashboard → Updates**. Pro needs an active license. With Freemius switched off, **Appearance → Update Theme** installs from GitHub Releases or an uploaded zip ([`docs/UPDATE-THEME.md`](docs/UPDATE-THEME.md)).
 - `bin/setup-wp.sh` stands up a SQLite WordPress with WooCommerce and the theme symlinked as `walkridge`; `bin/preview-static.sh` exports a static HTML preview to `dist/`.
-- `bin/build-theme-zip.sh` builds the compiled zip buyers receive.
+- **Appearance → Pro Plugins** (Pro): install, update, and activate Bookings and Field Map.
+- `bin/build-theme-zip.sh` builds the free and Pro zips buyers receive.
 </details>
 
 ## Architecture
 
-<p align="center"><img src="docs/assets/readme/architecture.svg" alt="Architecture diagram: request lane (WordPress → Acorn → app modules → Blade and WooCommerce overrides → Vite), content lane (WooCommerce tour products; Theme Settings and page fields with seeded block layouts), buyer-tools lane (22 blocks, Block Generator, forms and native SEO), ship lane (PR → build script → GitHub Release → Update Theme → demo site)" width="1100" /></p>
+<p align="center"><img src="docs/assets/readme/architecture.svg" alt="Architecture diagram: request lane (WordPress → Acorn → app modules → Blade and WooCommerce overrides → Vite), content lane (WooCommerce tour products; Theme Settings and page fields, opt-in demo layouts), buyer-tools lane (22 blocks, Block Generator, forms and native SEO), ship lane (PR → build script → version tag → free zip on GitHub, Pro on Freemius → demo site)" width="1100" /></p>
 
 **Request.** WordPress resolves the template; `functions.php` boots Acorn and loads `app/*.php` (blocks, block options, Theme Settings, Customizer, page fields, forms, shop helpers, updater, marketplace chrome). Blade views and WooCommerce overrides render with `{{ }}` escaping; every block renders server-side; Vite's manifest maps hashed assets.
 
@@ -129,7 +131,7 @@ Home Hero (stats, path cards, marquee), Page Intro, Info Strip, About Split, Pat
 
 **Buyer tools.** The 22 blocks share inspector attributes and CSS class helpers so new blocks (or Block Generator output) inherit spacing, width, and tone options. Forms and SEO are native.
 
-**Ship.** `wp-review` runs WordPress Coding Standards on every PR's changed lines; Pint checks style. `bin/build-theme-zip.sh` builds the compiled zip; a GitHub Release `vX.Y.Z` carries it; buyer sites update from wp-admin or upload the zip.
+**Ship.** `wp-review` runs WordPress Coding Standards on every PR's changed lines; Pint checks style. `bin/build-theme-zip.sh` builds the free and Pro zips. Pushing a `vX.Y.Z` tag attaches the free zip to a GitHub Release and uploads Pro to Freemius as a pending version.
 
 Design tokens: ink `#0c1218`, paper `#f7f1e3`, gold `#c4a35a` with text-safe gold-800 `#6b521f` — defined in `resources/css/app.css` (`@theme`). Mark: [`docs/brand/walkridge-mark.svg`](docs/brand/walkridge-mark.svg) (original artwork, also the default logo).
 
@@ -143,6 +145,7 @@ Design tokens: ink `#0c1218`, paper `#f7f1e3`, gold `#c4a35a` with text-safe gol
 | 1.2.0 – 1.3.1 | Sep 12–18 | Theme Settings front door, WooCommerce templates, seeded tour products |
 | 1.4.0 – 1.6.1 | Sep 19 | Block collection and `block.json` folders, Block Generator, seeded layouts, Area and Refund Policy blocks, Update Theme page |
 | 1.7.0 – 1.7.2 | Sep 19–21 | Light-parchment default, WCAG 2.2 UX pass (navbar, skip link, focus, sticky Book bar, Woo block tokens, review ratings, footer marks), seeder repairs |
+| 1.8.0 | Jan 1, 2027 | Free and Pro editions through Freemius, Pro Plugins screen, opt-in demo content, smaller zip |
 
 **Working method.** Same as my other repos: one-line goal, short plan, small PR, `wp-review` + Pint, review, merge, then a pass on the live demo (keyboard, contrast, Lighthouse). Marketplace constraints — plugin territory, bundled fonts and photos with licenses, no admin upsells — are project rules, not afterthoughts.
 
@@ -166,18 +169,19 @@ Design tokens: ink `#0c1218`, paper `#f7f1e3`, gold `#c4a35a` with text-safe gol
 2. **Light default is an accessibility decision.** The dark-overlay hero that tour themes love fails contrast constantly. Parchment first, dark as a toggle.
 3. **Demo content has to be opt-in.** Seeding on activation replaced pages that were already there. Demo pages and tours are now drafts an administrator asks for. Encoded `<!-- wp:` comments and en-dashes from older saves are repaired at render time.
 4. **Shared inspector options pay off at block ten.** Spacing, width, and tone as one helper kept 22 blocks consistent and made the Block Generator possible.
-5. **Keep optional plugins optional.** Bookings and Field Map outside the zip kept the theme inside marketplace rules and the core product simple.
+5. **Keep bookings out of the theme.** Bookings and Field Map ship with Pro as real plugins, so a buyer keeps their bookings when they change themes.
 6. **A compiled zip is the deliverable.** Buyers should never see `npm`. The build script, not the repo, is what ships.
 7. **Audit the live site, not the local one.** The 1.7.x pass found a clipped header action, a skip link that scrolled away, and a sticky bar covering the footer — none visible in the editor.
 8. **Named payment marks and text ratings are cheap.** Five minutes of `<title>`/`aria-label` work closed a whole category of screen-reader gaps.
 
 ## Install (buyers)
 
-1. Unzip the outer pack. Upload the inner **`walkridge.zip`** via **Appearance → Themes → Add New → Upload Theme**. Keep the folder named `walkridge`.
+1. Upload **`walkridge-free.zip`** or your Pro zip via **Appearance → Themes → Add New → Upload Theme**. Keep the folder named `walkridge`.
 2. Optional: install WooCommerce and turn off **Coming soon**.
 3. **Appearance → Theme Settings** — brand, phone, email, hours, logo.
 4. **Theme Settings → Advanced** or **Tools → Walkridge Blocks** — add the demo pages and tours as drafts. Edit and publish the ones you want.
 5. **Settings → Reading** — choose your Home page. Then assign **Primary** and **Footer** menus.
+6. Pro only: activate your license, then install Bookings and Field Map from **Appearance → Pro Plugins**.
 
 Requirements: WordPress 6.6+, PHP 8.3+. No Composer or npm on the host. Full help: [`SUPPORT.md`](SUPPORT.md) · marketplace hub: [`docs/marketplace/`](docs/marketplace/).
 
@@ -197,7 +201,7 @@ Admin: `http://localhost:8080/wp-admin` — `admin` / `admin123`.
 | `npm run dev` / `npm run build` | Vite HMR / production build |
 | `vendor/bin/pint --test` | PHP style |
 | `wp-review --base origin/main` | WordPress Coding Standards on changed lines |
-| `bin/build-theme-zip.sh` | Compiled `walkridge.zip` |
+| `bin/build-theme-zip.sh` | `dist-theme/walkridge-free.zip` and `dist-theme/walkridge-pro.zip` |
 | `bin/preview-static.sh` | Static HTML export to `dist/` |
 | `bin/dev-servers.sh` | WordPress + Vite together |
 
@@ -206,28 +210,29 @@ Details: [`DEVELOPMENT.md`](DEVELOPMENT.md) · cloud setup: [`AGENTS.md`](AGENTS
 ## Release and updates
 
 ```text
-bin/build-theme-zip.sh  →  walkridge.zip (public/build + production vendor)
-GitHub Release vX.Y.Z    →  zip attached (never committed to main)
-Buyer site               →  Appearance → Update Theme → Install latest GitHub Release
-                             (or upload the zip; WordPress also offers "Update now")
+git push origin vX.Y.Z   →  release-freemius.yml builds both zips
+walkridge-free.zip       →  attached to the GitHub Release
+walkridge-pro.zip        →  uploaded to Freemius as pending, then released by hand
+Buyer site               →  Dashboard → Updates
 ```
 
-Details: [`docs/UPDATE-THEME.md`](docs/UPDATE-THEME.md).
+Details: [`docs/FREEMIUS.md`](docs/FREEMIUS.md) · [`docs/UPDATE-THEME.md`](docs/UPDATE-THEME.md).
 
 ## Repository map
 
 ```text
-app/                 blocks · block-options · blocks-content · block-generator · theme-settings · customizer · page-fields · forms · shop · theme-updater · admin · marketplace · filters · setup
+app/                 blocks · block-options · blocks-content · theme-settings · customizer · page-fields · forms · shop · theme-updater · admin · marketplace · filters · setup
+app/pro__premium_only/ Pro code: block-generator · companion-plugins
 blocks/              22 block folders (block.json + render) and the generator template
 resources/views/     Blade layouts, sections, partials
 woocommerce/         Shop, product, cart, checkout, account overrides
 resources/css/       app.css (@theme tokens) · editor.css · admin-settings.css
 resources/js/        Front-end modules and editor scripts
-plugins/             walkridge-bookings · walkridge-field-map (optional, sold separately)
+plugins/             walkridge-bookings · walkridge-field-map (ship inside the Pro zip)
 child-theme/         Starter child theme
 bin/                 setup-wp · dev-servers · build-theme-zip · preview-static · install-php-tools
-docs/                BLOCKS · THEME-SETTINGS · UPDATE-THEME · brand/ · readme/ screenshots · marketplace/ · assets/readme/ graphics · archive/ previous READMEs
-.github/workflows/   wp-review.yml
+docs/                BLOCKS · THEME-SETTINGS · UPDATE-THEME · FREEMIUS · brand/ · readme/ screenshots · marketplace/ · assets/readme/ graphics · archive/ previous READMEs
+.github/workflows/   wp-review.yml · release-freemius.yml
 ```
 
 ## Documentation
@@ -237,6 +242,7 @@ docs/                BLOCKS · THEME-SETTINGS · UPDATE-THEME · brand/ · readm
 | [`SUPPORT.md`](SUPPORT.md) | Install, Theme Settings, blocks, WooCommerce, child theme, FAQ, troubleshooting |
 | [`docs/BLOCKS.md`](docs/BLOCKS.md) · [`docs/THEME-SETTINGS.md`](docs/THEME-SETTINGS.md) · [`docs/UPDATE-THEME.md`](docs/UPDATE-THEME.md) | Operator references |
 | [`DEVELOPMENT.md`](DEVELOPMENT.md) | Stack, quick start, daily commands, packaging |
+| [`docs/FREEMIUS.md`](docs/FREEMIUS.md) | Free and Pro editions, licensing, releasing |
 | [`CHANGELOG.md`](CHANGELOG.md) | Version history |
 | [`docs/marketplace/`](docs/marketplace/) | Marketplace hub and screenshots |
 | [`readme.txt`](readme.txt) · [`CREDITS.md`](CREDITS.md) · [`LICENSE.md`](LICENSE.md) | Parser file, third-party credits, GPL |

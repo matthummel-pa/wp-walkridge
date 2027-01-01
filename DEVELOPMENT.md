@@ -2,12 +2,12 @@
 
 Local Sage 11 workflow. Same shape as Acreline: one command to bootstrap, one command to serve.
 
-- Live concept: [walkridge.matthummel.com](https://walkridge.matthummel.com/) (host `style.css` may lag git; **1.7.2** is this repo)
+- Live concept: [walkridge.matthummel.com](https://walkridge.matthummel.com/) (host `style.css` may lag git; **1.8.0** is this repo)
 - Marketing README: [`README.md`](README.md)
 - Buyer/developer support: [`SUPPORT.md`](SUPPORT.md)
 - Cloud bootstrap: [`AGENTS.md`](AGENTS.md)
 
-Do not commit `dist-theme/walkridge.zip` or other 20MB theme zips to `main`.
+Do not commit theme zips to `main`. Never attach the Pro zip to a GitHub Release, because this repo is public.
 
 ## Stack
 
@@ -64,6 +64,7 @@ wp acorn view:clear --path="$HOME/wp" --allow-root   # after Blade edits
 5. `wp core install` (only if not already installed)
 6. Symlinks this repo to `~/wp/wp-content/themes/walkridge` and activates it
 7. Installs/activates WooCommerce and turns off Coming soon
+8. Adds the demo pages and tours, published, and sets the front page
 
 ## Static HTML (no PHP)
 
@@ -72,9 +73,9 @@ wp acorn view:clear --path="$HOME/wp" --allow-root   # after Blade edits
 ## Packaging
 
 ```bash
-bin/build-theme-zip.sh   # → dist-theme/walkridge.zip (gitignored; attach to a GitHub Release)
+bin/build-theme-zip.sh   # → dist-theme/walkridge-free.zip and walkridge-pro.zip (gitignored)
 ```
 
-Install that zip with **Appearance → Update Theme** or `wp theme install dist-theme/walkridge.zip --activate`.
+Test a zip with `wp theme install dist-theme/walkridge-free.zip --activate`. Releases run from a version tag: [docs/FREEMIUS.md](docs/FREEMIUS.md).
 
 Troubleshooting (Vite manifest, Acorn views, LiteSpeed, Gutenberg comment leak): [SUPPORT.md](SUPPORT.md).
