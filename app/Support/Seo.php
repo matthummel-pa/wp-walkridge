@@ -249,7 +249,7 @@ class Seo
             /* translators: %s: company name */
             'area' => sprintf(__('Plan your visit with %s. Find out where we meet, where to park, how to get here, what is nearby and how long to allow before you start.', 'walkridge'), self::company()),
             /* translators: %s: company name */
-            'contact' => sprintf(__('Contact %s by phone, email or form. Find office hours, directions, help with planning a visit and answers to the questions guests ask most.', 'walkridge'), self::company()),
+            'contact' => sprintf(__('Contact %s by phone, email or form. Find office hours, directions, help with planning a visit and answers to the questions guests ask.', 'walkridge'), self::company()),
             default => '',
         };
     }
