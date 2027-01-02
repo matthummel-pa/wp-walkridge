@@ -109,7 +109,7 @@ With WooCommerce active:
 - Shop, product, cart, checkout, and account pages match the theme
 - Header cart count appears when a cart URL exists
 
-**Tour details.** Open a product and choose the **Tour details** tab. Fill in what you know and leave the rest empty. Empty fields stay off the page. Stops and questions take one per line, with `|` between the two parts:
+**Tour details.** Open a product and choose the **Tour details** tab. Fill in what you know and leave the rest empty. Empty fields stay off the page, except that an empty duration or meeting point uses the one from Walkridge Bookings. Stops and questions take one per line, with `|` between the two parts:
 
 ```text
 Market Square | Where the story starts

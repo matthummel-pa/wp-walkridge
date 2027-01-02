@@ -234,7 +234,7 @@ function wr_render_theme_settings_page(): void
         echo '<p class="description">'.esc_html__('Leave the button URL empty to use the WooCommerce shop permalink.', 'walkridge').'</p>';
     });
 
-    wr_theme_settings_card(__('What you promise', 'walkridge'), __('Shown on every page, so keep only what is true for your company. Clear a field to hide it.', 'walkridge'), function (): void {
+    wr_theme_settings_card(__('What you promise', 'walkridge'), __('Promises show on every page, and the other two in the Info Strip block. Keep only what is true for your company. Clear a field to hide it.', 'walkridge'), function (): void {
         echo '<label class="wr-field"><span>'.esc_html__('Promises by the booking button and in the footer, one per line', 'walkridge').'</span>';
         echo '<textarea name="wr_promises" rows="4">'.esc_textarea(Identity::promisesText()).'</textarea></label>';
         wr_theme_settings_input('wr_schedule_line', __('Info strip: when tours run', 'walkridge'), Identity::scheduleLine());

@@ -2774,7 +2774,7 @@ select:focus-visible,
 .tour-meta{ list-style:none; margin:0; padding:0; }
 .tour-kicker, [data-theme="light"] .tour-kicker, .wr-card__badge, [data-theme="light"] .wr-card__badge{ background:var(--navy); color:var(--gold-300); }
 .chip{ white-space:normal; }
-.tour-card__title a{ color:inherit; text-decoration:none; }
+.tour-card__title a{ display:flex; align-items:center; min-height:44px; color:inherit; text-decoration:none; }
 .tour-card__title a:hover{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:0.15em; }
 .tour-rating{ font-size:0.88rem; font-weight:700; color:var(--color-ink-soft); }
 .tour-rating [aria-hidden]{ color:var(--gold-600); }
@@ -2812,7 +2812,7 @@ select:focus-visible,
 [data-theme="light"] .wr-tour-list:not(.wr-tour-list--no) li::before{ color:var(--gold-800); }
 
 .wr-tour-stops ol{ list-style:none; margin:0; margin-inline-start:7px; padding:0; max-width:44rem; }
-.wr-tour-stops li{ position:relative; padding:0 0 1.5rem 2rem; border-inline-start:2px solid var(--color-border); }
+.wr-tour-stops li{ position:relative; padding-block:0 1.5rem; padding-inline:2rem 0; border-inline-start:2px solid var(--color-border); }
 .wr-tour-stops li::before{
   content:""; position:absolute; inset-inline-start:-8px; top:0.3rem; width:14px; height:14px; border-radius:50%;
   background:var(--gold-500); border:3px solid var(--color-bg);

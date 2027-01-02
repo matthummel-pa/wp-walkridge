@@ -240,10 +240,27 @@ for (const [kind, data] of Object.entries({
 /* ── Tour details: shown by default, and never from a password-protected tour ── */
 {
   const page = await open(admin);
-  await page.goto(`${base}/product/${tour}/`);
+  // A demo tour with every field filled in. TOUR can be any tour.
+  await page.goto(`${base}/product/battlefield-highlights-walking-tour/`);
   check('tour page lists the facts', await page.locator('.wr-facts-list dt').count() >= 3);
   check('tour page lists the stops', await page.locator('.wr-tour-stops li').count() >= 2);
   const data = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) => JSON.parse(text));
+  await page.goto(`${base}/wp-admin/post-new.php?post_type=page`);
+  await editorReady(page);
+  const starters = await page.evaluate(async () => {
+    const all = await wp.apiFetch({ path: '/wp/v2/block-patterns/patterns' });
+    const kinds = all.filter((p) => /^walkridge\/(ghost-tours|food-tours|city-walks)$/.test(p.name));
+    return Promise.all(kinds.map((p) => wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Compat starter', status: 'publish', content: p.content } }).then((made) => made.id)));
+  });
+  check('three home page starters', starters.length === 3, String(starters.length));
+  for (const id of starters) {
+    await page.goto(`${base}/?page_id=${id}`);
+    const hero = `${await page.locator('.hero').innerText()} ${await page.locator('.marquee').count()}`;
+    check('a starter hero has no battlefield text or numbers', !/ridge|lantern|guests|shortest|years/i.test(hero.replace(/walkridge/gi, '')) && hero.endsWith(' 0'), hero);
+  }
+  await page.goto(`${base}/wp-admin/post-new.php?post_type=page`);
+  await editorReady(page);
+  await page.evaluate((ids) => Promise.all(ids.map((n) => wp.apiFetch({ path: `/wp/v2/pages/${n}?force=true`, method: 'DELETE' }))), starters);
   check('tour page has trip and question data', /TouristTrip/.test(JSON.stringify(data)) && /FAQPage/.test(JSON.stringify(data)));
   await page.close();
 

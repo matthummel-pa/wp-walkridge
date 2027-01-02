@@ -34,6 +34,25 @@ class TourDetails
     /** Meta keys that hold one entry per line. */
     public const LINES = ['_wr_included', '_wr_excluded', '_wr_bring', '_wr_itinerary', '_wr_faq'];
 
+    /** What the editor shows: the saved value, or the demo one a card shows today. Not the Bookings one. */
+    public static function editorValue(\WC_Product $product, string $key): string
+    {
+        $value = (string) $product->get_meta($key);
+        if ($value !== '' || self::bookingsValue($product, $key) !== '') {
+            return $value;
+        }
+
+        return in_array($key, self::DEMO_FALLBACK, true) ? self::text($product, $key) : '';
+    }
+
+    /** Walkridge Bookings asks for the duration and meeting point too. No need to type them twice. */
+    private static function bookingsValue(\WC_Product $product, string $key): string
+    {
+        $bookings = ['_wr_duration' => '_wrb_duration', '_wr_meeting' => '_wrb_meeting_point'][$key] ?? '';
+
+        return $bookings === '' ? '' : trim((string) $product->get_meta($bookings));
+    }
+
     /**
      * One line of text.
      */
@@ -44,13 +63,9 @@ class TourDetails
             return $value;
         }
 
-        // Walkridge Bookings asks for these two as well. No need to type them twice.
-        $bookings = ['_wr_duration' => '_wrb_duration', '_wr_meeting' => '_wrb_meeting_point'][$key] ?? '';
+        $bookings = self::bookingsValue($product, $key);
         if ($bookings !== '') {
-            $value = trim((string) $product->get_meta($bookings));
-            if ($value !== '') {
-                return $value;
-            }
+            return $bookings;
         }
 
         // Once the Tour details tab is saved, an empty field means "hide this".
@@ -137,7 +152,16 @@ class TourDetails
     /** Shops sell mugs too. A tour has facts to compare, or a calendar. */
     public static function isTour(\WC_Product $product): bool
     {
-        return self::facts($product) !== [] || \App\wr_tour_has_calendar($product->get_id());
+        if (self::facts($product) !== [] || \App\wr_tour_has_calendar($product->get_id())) {
+            return true;
+        }
+        foreach (['_wr_category', ...self::LINES] as $key) {
+            if (trim((string) $product->get_meta($key)) !== '') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Text without tags, and with "&" for the "&amp;" WordPress stores. */
@@ -158,8 +182,10 @@ class TourDetails
 
     public static function isEvening(\WC_Product $product): bool
     {
-        return $product->get_meta('_wr_evening') === 'yes'
-            || sanitize_title(self::text($product, '_wr_category')) === 'after-dark';
+        $choice = (string) $product->get_meta('_wr_evening');
+
+        // The type decides only until the owner does.
+        return $choice !== '' ? $choice === 'yes' : sanitize_title(self::text($product, '_wr_category')) === 'after-dark';
     }
 
     /**

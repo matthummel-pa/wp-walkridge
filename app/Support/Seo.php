@@ -243,13 +243,13 @@ class Seo
     {
         return match ($slug) {
             /* translators: %s: company name */
-            'tours' => sprintf(__('Compare every tour from %s by length, pace, group size and price, then pick a date and book.', 'walkridge'), self::company()),
+            'tours' => sprintf(__('Compare every tour from %s by length, pace, group size and price. See what is included and where to meet, then pick your date and book.', 'walkridge'), self::company()),
             /* translators: %s: company name */
-            'guides' => sprintf(__('Meet the guides at %s: who leads each tour, what they know best and how to ask for one.', 'walkridge'), self::company()),
+            'guides' => sprintf(__('Meet the guides at %s. See who leads each tour, what they know best and how to ask for one of them when you book or plan a group.', 'walkridge'), self::company()),
             /* translators: %s: company name */
-            'area' => sprintf(__('Plan your visit with %s: where to meet, where to park, how to get here and what is nearby.', 'walkridge'), self::company()),
+            'area' => sprintf(__('Plan your visit with %s. Find out where we meet, where to park, how to get here, what is nearby and how long to allow before you start.', 'walkridge'), self::company()),
             /* translators: %s: company name */
-            'contact' => sprintf(__('Contact %s by phone, email or form. Office hours, groups, gift certificates and common questions.', 'walkridge'), self::company()),
+            'contact' => sprintf(__('Contact %s by phone, email or form. Find office hours, help with private groups and gift certificates, and answers to common questions.', 'walkridge'), self::company()),
             default => '',
         };
     }

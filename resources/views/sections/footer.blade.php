@@ -161,14 +161,11 @@
     </div>
   </div>
 </footer>
-@php
-  $tourBar = function_exists('is_product') && is_product() ? wc_get_product(get_queried_object_id()) : null;
-  $tourUnit = $tourBar instanceof \WC_Product ? \App\Support\TourDetails::priceUnit($tourBar) : '';
-@endphp
-@if($tourBar instanceof \WC_Product && ! post_password_required($tourBar->get_id()) && \App\Support\TourDetails::isTour($tourBar) && $tourBar->is_purchasable() && $tourBar->is_in_stock())
+@php($tourBar = \App\wr_tour_bar())
+@if($tourBar)
 <div class="sticky-book sticky-book--tour">
-  <p class="sticky-book__price price">{!! wp_kses_post($tourBar->get_price_html()) !!}@if($tourUnit !== '')<small> / {{ $tourUnit }}</small>@endif</p>
-  <a href="#book" class="btn btn-primary btn-sm">{{ \App\wr_tour_has_calendar($tourBar->get_id()) ? __('Check dates', 'walkridge') : __('Book this tour', 'walkridge') }}</a>
+  <p class="sticky-book__price price">{!! wp_kses_post($tourBar['price']) !!}@if($tourBar['unit'] !== '')<small> / {{ $tourBar['unit'] }}</small>@endif</p>
+  <a href="#book" class="btn btn-primary btn-sm">{{ $tourBar['label'] }}</a>
 </div>
 @else
 <div class="sticky-book">

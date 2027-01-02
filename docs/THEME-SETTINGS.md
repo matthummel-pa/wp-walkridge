@@ -16,7 +16,7 @@ Saving here is the same as saving Identity in the Customizer. The two never figh
 
 ## What you promise
 
-The lines by the booking button and in the footer, one per line, plus the two info strip lines about when tours run and who guides them. They show on every page, so keep only what is true for your company. Clear a field to hide it.
+The lines by the booking button and in the footer, one per line, plus the two info strip lines about when tours run and who guides them. The promises show on every page, and the info strip lines wherever you use the Info Strip block. Keep only what is true for your company. Clear a field to hide it.
 
 ## Colour theme
 

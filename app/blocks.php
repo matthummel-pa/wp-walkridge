@@ -47,7 +47,7 @@ function wr_register_blocks(): void
                 'secondaryUrl' => ['type' => 'string', 'default' => ''],
                 'imageKey' => ['type' => 'string', 'default' => 'cannon'],
                 'imageUrl' => ['type' => 'string', 'default' => ''],
-                'stats' => ['type' => 'string', 'default' => "5 | Ways to tour\n15 | Largest walking group\n90 min | Shortest tour\n24 hr | Free cancellation"],
+                'stats' => ['type' => 'string', 'default' => ''],
                 'marquee' => ['type' => 'string', 'default' => 'Cemetery Ridge | McPherson Ridge | Little Round Top | Devil’s Den | High Water Mark | Lincoln Square | David Wills House | Baltimore Street | Seminary Ridge'],
                 'leftPathTitle' => ['type' => 'string', 'default' => 'Walk the field'],
                 'leftPathText' => ['type' => 'string', 'default' => 'Daylight tours on Cemetery Ridge, Little Round Top, and the High Water Mark.'],
@@ -592,7 +592,7 @@ function wr_render_tour_grid(array $attrs): string
         <?php } ?>
         <?php if ($showFilters && count($types) > 1) { ?>
         <div class="filter-bar" data-tour-filter role="group" aria-label="<?php esc_attr_e('Filter tours', 'walkridge'); ?>">
-          <button type="button" data-filter="all" aria-pressed="true"><?php esc_html_e('All tours', 'walkridge'); ?></button>
+          <button type="button" data-filter="" aria-pressed="true"><?php esc_html_e('All tours', 'walkridge'); ?></button>
           <?php foreach ($types as $key => $label) { ?>
           <button type="button" data-filter="<?php echo esc_attr($key); ?>" aria-pressed="false"><?php echo esc_html($label); ?></button>
           <?php } ?>

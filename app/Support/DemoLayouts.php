@@ -30,7 +30,7 @@ class DemoLayouts
                 'title' => 'Walk the ground where <em>history turned.</em>',
                 'text' => 'Small-group walking, bus, and evening lantern tours of the battlefield — led by licensed guides who bring the three days of July 1863 to life, right where it happened.',
                 'secondaryLabel' => 'See All Tours',
-                'stats' => "5 | Ways to tour\n15 | Largest walking group\n90 min | Shortest tour\n24 hr | Free cancellation",
+                'stats' => "5 | Ways to tour\n15 | Largest walking group\n90 min | Shortest tour",
                 'marquee' => 'Cemetery Ridge | McPherson Ridge | Little Round Top | Devil’s Den | High Water Mark | Lincoln Square | David Wills House | Baltimore Street | Seminary Ridge',
                 'leftPathTitle' => 'Walk the field',
                 'leftPathText' => 'Daylight tours on Cemetery Ridge, Little Round Top, and the High Water Mark.',
@@ -478,10 +478,8 @@ class DemoLayouts
      */
     public static function comment(string $name, array $attrs): string
     {
-        $clean = array_filter(
-            $attrs,
-            static fn ($v) => $v !== '' && $v !== null
-        );
+        // Keep an empty string. It means "nothing here". Left out, the block puts its own default text back.
+        $clean = array_filter($attrs, static fn ($v): bool => $v !== null);
 
         if (function_exists('serialize_block')) {
             return serialize_block([

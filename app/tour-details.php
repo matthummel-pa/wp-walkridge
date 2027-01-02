@@ -43,9 +43,7 @@ add_action('woocommerce_product_data_panels', static function (): void {
             'placeholder' => $example,
             'description' => $help,
             'desc_tip' => $help !== '',
-            'value' => $product_object->get_meta(TourDetails::SAVED) === 'yes' || ! in_array($id, TourDetails::DEMO_FALLBACK, true)
-                ? (string) $product_object->get_meta($id)
-                : TourDetails::text($product_object, $id),
+            'value' => TourDetails::editorValue($product_object, $id),
         ]);
     };
     $area = static function (string $id, string $label, string $example, string $help) use ($product_object): void {
@@ -123,7 +121,7 @@ add_action('woocommerce_admin_process_product_object', static function (\WC_Prod
         $save($key, isset($_POST[$key]) && is_string($_POST[$key]) ? sanitize_textarea_field(wp_unslash($_POST[$key])) : '');
     }
     $save('_wr_meeting_url', isset($_POST['_wr_meeting_url']) && is_string($_POST['_wr_meeting_url']) ? esc_url_raw(wp_unslash($_POST['_wr_meeting_url']), ['http', 'https']) : '');
-    $save('_wr_evening', isset($_POST['_wr_evening']) ? 'yes' : '');
+    $save('_wr_evening', isset($_POST['_wr_evening']) ? 'yes' : 'no');
     $save(TourDetails::SAVED, 'yes');
 });
 
@@ -149,6 +147,34 @@ add_filter('woocommerce_single_product_image_thumbnail_html', static function (s
 
     return $photo === '' ? $html : '<div class="woocommerce-product-gallery__image--placeholder"><img src="'.esc_url($photo).'" alt="" class="wp-post-image"></div>';
 }, 10, 2);
+
+/**
+ * The phone booking bar for the tour on screen, or null for the general one.
+ *
+ * @return array{price: string, unit: string, label: string}|null
+ */
+function wr_tour_bar(): ?array
+{
+    if (! function_exists('is_product') || ! is_product()) {
+        return null;
+    }
+    $product = wc_get_product(get_queried_object_id());
+    if (
+        ! $product instanceof \WC_Product
+        || post_password_required($product->get_id())
+        || ! TourDetails::isTour($product)
+        || ! $product->is_purchasable()
+        || ! $product->is_in_stock()
+    ) {
+        return null;
+    }
+
+    return [
+        'price' => $product->get_price_html(),
+        'unit' => TourDetails::priceUnit($product),
+        'label' => wr_tour_has_calendar($product->get_id()) ? __('Check dates', 'walkridge') : __('Book this tour', 'walkridge'),
+    ];
+}
 
 /* After the short description (20), before the booking button (30) and the calendar (35). */
 add_action('woocommerce_single_product_summary', static function (): void {

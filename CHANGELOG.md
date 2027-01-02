@@ -9,7 +9,7 @@ Tour pages that answer what people ask before they book, and a theme that fits a
 Tours
 
 - New **Tour details** tab on every WooCommerce product: duration, group size, pace, price unit, cancellation, tour type, photo label, evening look, ages, languages, accessibility, meeting point with a map link, what's included, not included, what to bring, stops and questions. The cards already showed some of these, but there was no screen to set them
-- The tour page shows the facts above the booking button, your promises below it, then what's included, the stops and the questions. An empty field shows nothing
+- The tour page shows the facts above the booking button, your promises below it, then what's included, the stops and the questions. An empty field shows nothing, except that duration and meeting point fall back to the ones in Walkridge Bookings
 - On phones, the bottom bar on a tour page shows the price and goes to the calendar or the button
 - Tour cards use the tour's photo, show its cancellation line, and show a rating only when the tour has real WooCommerce reviews
 - Tour Grid filter buttons come from your own tour types. They were always "Historical" and "After dark"

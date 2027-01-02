@@ -205,7 +205,7 @@
         b.setAttribute("aria-pressed", b.getAttribute("data-filter") === val ? "true" : "false");
       });
       cards.forEach(function(card){
-        var show = val === "all" || card.getAttribute("data-category") === val;
+        var show = val === "" || card.getAttribute("data-category") === val;
         card.classList.toggle("is-hidden", !show);
       });
     };
