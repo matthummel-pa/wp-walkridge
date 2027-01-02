@@ -146,8 +146,8 @@ Design tokens: ink `#0c1218`, paper `#f7f1e3`, gold `#c4a35a` with text-safe gol
 | 1.4.0 – 1.6.1 | Sep 19 | Block collection and `block.json` folders, Block Generator, seeded layouts, Area and Refund Policy blocks, Update Theme page |
 | 1.7.0 – 1.7.2 | Sep 19–21 | Light-parchment default, WCAG 2.2 UX pass (navbar, skip link, focus, sticky Book bar, Woo block tokens, review ratings, footer marks), seeder repairs |
 | 1.8.0 | Jan 1, 2027 | Free and Pro editions through Freemius, Pro Plugins screen, opt-in demo content, smaller zip |
-| 1.9.0 | Jan 1, 2027 | Field Map 2.0: working pin editor, any town, search and printable stops |
 | 1.8.1 | Jan 1, 2027 | Security fix for repaired block content, updated packages, safer booking retries |
+| 1.9.0 | Jan 1, 2027 | Field Map 2.0: working pin editor, any town, search and printable stops |
 
 **Working method.** Same as my other repos: one-line goal, short plan, small PR, `wp-review` + Pint, review, merge, then a pass on the live demo (keyboard, contrast, Lighthouse). Marketplace constraints — plugin territory, bundled fonts and photos with licenses, no admin upsells — are project rules, not afterthoughts.
 
