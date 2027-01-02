@@ -20,5 +20,5 @@
   <rect x="156" y="132" width="88" height="4" rx="2" fill="url(#rule)"/>
   <text class="sub" x="156" y="168">Sage 11 · Acorn 6 · Blade · Tailwind CSS v4 · Vite 8 · WooCommerce · PHP 8.3 · WordPress 6.6+</text>
   <g transform="translate(156,194)"><rect class="chip" x="0" width="184" height="30" rx="15"/><text class="chipt" x="14" y="19">22 Gutenberg blocks</text><rect class="chip" x="194" width="266" height="30" rx="15"/><text class="chipt" x="208" y="19">Tours as WooCommerce products</text><rect class="chip" x="470" width="233" height="30" rx="15"/><text class="chipt" x="484" y="19">Theme Settings front door</text><rect class="chip" x="713" width="307" height="30" rx="15"/><text class="chipt" x="727" y="19">WCAG 2.2 · light parchment default</text></g>
-  <text class="mono" x="1144" y="236" text-anchor="end">v1.8.1 · GPLv2+</text>
+  <text class="mono" x="1144" y="236" text-anchor="end">v1.9.0 · GPLv2+</text>
 </svg>

@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/matthummel-pa/wp-walkridge/actions/workflows/wp-review.yml"><img src="https://github.com/matthummel-pa/wp-walkridge/actions/workflows/wp-review.yml/badge.svg" alt="WP Review" /></a>
   <a href="https://github.com/matthummel-pa/wp-walkridge/releases"><img src="https://img.shields.io/github/v/release/matthummel-pa/wp-walkridge?label=release&color=6b521f" alt="Latest release" /></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.8.1-c4a35a" alt="Version 1.8.1" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.9.0-c4a35a" alt="Version 1.9.0" /></a>
   <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.3+" />
   <img src="https://img.shields.io/badge/WordPress-6.6%2B-21759B?logo=wordpress&logoColor=white" alt="WordPress 6.6+" />
   <img src="https://img.shields.io/badge/WooCommerce-ready-96588A?logo=woocommerce&logoColor=white" alt="WooCommerce ready" />
@@ -26,7 +26,7 @@ This README is for **buyers** comparing tour themes, **developers** extending or
 | **Stack** | Sage 11 · Acorn 6 · Blade · Tailwind CSS v4 · Vite 8 · WooCommerce · PHP 8.3+ · WordPress 6.6+ |
 | **Editions** | **Free**: the full theme, all 22 blocks, WooCommerce tours · **Pro**: adds Walkridge Bookings, Walkridge Field Map and the Block Generator |
 | **Size** | 16 PHP modules (~4k lines) · 30 Blade templates + WooCommerce overrides · 22 Gutenberg blocks · 49 Theme Settings + 8 Customizer fields · ~3.4k lines of CSS |
-| **History** | First commit Sep 6, 2026 · version 1.8.1 (Jan 1, 2027) · [full changelog](CHANGELOG.md) |
+| **History** | First commit Sep 6, 2026 · version 1.9.0 (Jan 1, 2027) · [full changelog](CHANGELOG.md) |
 | **Quality gates** | `wp-review` (WordPress Coding Standards on changed lines) · Pint · PHPStan config · Vite build · live WCAG 2.2 pass each release |
 | **Ships as** | Compiled zips (buyers never run Composer or npm): free on GitHub Releases, Pro through Freemius · starter child theme |
 | **License** | [GPLv2 or later](LICENSE.md) · Sage and Acorn remain MIT |
@@ -146,6 +146,7 @@ Design tokens: ink `#0c1218`, paper `#f7f1e3`, gold `#c4a35a` with text-safe gol
 | 1.4.0 – 1.6.1 | Sep 19 | Block collection and `block.json` folders, Block Generator, seeded layouts, Area and Refund Policy blocks, Update Theme page |
 | 1.7.0 – 1.7.2 | Sep 19–21 | Light-parchment default, WCAG 2.2 UX pass (navbar, skip link, focus, sticky Book bar, Woo block tokens, review ratings, footer marks), seeder repairs |
 | 1.8.0 | Jan 1, 2027 | Free and Pro editions through Freemius, Pro Plugins screen, opt-in demo content, smaller zip |
+| 1.9.0 | Jan 1, 2027 | Field Map 2.0: working pin editor, any town, search and printable stops |
 | 1.8.1 | Jan 1, 2027 | Security fix for repaired block content, updated packages, safer booking retries |
 
 **Working method.** Same as my other repos: one-line goal, short plan, small PR, `wp-review` + Pint, review, merge, then a pass on the live demo (keyboard, contrast, Lighthouse). Marketplace constraints — plugin territory, bundled fonts and photos with licenses, no admin upsells — are project rules, not afterthoughts.

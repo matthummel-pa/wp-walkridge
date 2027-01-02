@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.9.0 — 2027-01-01
+
+Field Map rebuilt.
+
 Walkridge Field Map 2.0.0
 
 - Rebuilt pin editor (Tools → Field Map). Add, drag, reorder, hide and delete pins, find an address, and save everything at once. The 1.x editor looked for parts of the page that didn't exist
