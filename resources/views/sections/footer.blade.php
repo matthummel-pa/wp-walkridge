@@ -92,8 +92,8 @@
         <h3>{{ __('Contact', 'walkridge') }}</h3>
         <ul>
           <li>{{ Identity::brandName() }} {{ Identity::brandSub() }}</li>
-          <li>{!! wp_kses(Identity::addressHtml(), ['br' => []]) !!}<br><span class="nap-note">{{ __('Concept address — replace under Customize → Identity', 'walkridge') }}</span></li>
-          <li><a href="{{ esc_url(Identity::phoneHref()) }}">{{ Identity::phone() }}</a><br><span class="nap-note">{{ __('Fiction-range sample number', 'walkridge') }}</span></li>
+          <li>{!! wp_kses(Identity::addressHtml(), ['br' => []]) !!}@if(Identity::showDemoChrome())<br><span class="nap-note">{{ __('Concept address — replace under Customize → Identity', 'walkridge') }}</span>@endif</li>
+          <li><a href="{{ esc_url(Identity::phoneHref()) }}">{{ Identity::phone() }}</a>@if(Identity::showDemoChrome())<br><span class="nap-note">{{ __('Fiction-range sample number', 'walkridge') }}</span>@endif</li>
           <li><a href="mailto:{{ antispambot(Identity::email()) }}">{{ Identity::email() }}</a></li>
         </ul>
       </div>
@@ -137,20 +137,16 @@
           </li>
         </ul>
       </div>
+      @if(Identity::promises() !== [])
       <div class="footer-trust-badges">
-        <span class="footer-trust-badge">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-          {{ __('Secure checkout', 'walkridge') }}
-        </span>
+        @foreach(Identity::promises() as $promise)
         <span class="footer-trust-badge">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-          {{ __('Free cancellation window', 'walkridge') }}
+          {{ $promise }}
         </span>
-        <span class="footer-trust-badge">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
-          {{ __('Association-licensed guides', 'walkridge') }}
-        </span>
+        @endforeach
       </div>
+      @endif
     </div>
 
     <div class="footer-bottom">
@@ -165,7 +161,18 @@
     </div>
   </div>
 </footer>
+@php
+  $tourBar = function_exists('is_product') && is_product() ? wc_get_product(get_queried_object_id()) : null;
+  $tourUnit = $tourBar instanceof \WC_Product ? \App\Support\TourDetails::priceUnit($tourBar) : '';
+@endphp
+@if($tourBar instanceof \WC_Product && ! post_password_required($tourBar->get_id()) && \App\Support\TourDetails::isTour($tourBar) && $tourBar->is_purchasable() && $tourBar->is_in_stock())
+<div class="sticky-book sticky-book--tour">
+  <p class="sticky-book__price price">{!! wp_kses_post($tourBar->get_price_html()) !!}@if($tourUnit !== '')<small> / {{ $tourUnit }}</small>@endif</p>
+  <a href="#book" class="btn btn-primary btn-sm">{{ \App\wr_tour_has_calendar($tourBar->get_id()) ? __('Check dates', 'walkridge') : __('Book this tour', 'walkridge') }}</a>
+</div>
+@else
 <div class="sticky-book">
   <a href="{{ esc_url(Identity::phoneHref()) }}" class="btn btn-outline btn-sm">{{ __('Call', 'walkridge') }}</a>
   <a href="{{ esc_url($shopUrl) }}" class="btn btn-primary btn-sm">{{ Identity::ctaLabel() }}</a>
 </div>
+@endif

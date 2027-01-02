@@ -58,6 +58,8 @@ add_action('admin_post_wr_save_theme_settings', function (): void {
         'wr_cta_url' => 'esc_url_raw',
         'wr_rail_left' => 'sanitize_text_field',
         'wr_rail_right' => 'sanitize_text_field',
+        'wr_schedule_line' => 'sanitize_text_field',
+        'wr_guide_line' => 'sanitize_text_field',
         'wr_credit_text' => 'sanitize_text_field',
         'wr_credit_url' => 'esc_url_raw',
         'wr_social_facebook' => 'esc_url_raw',
@@ -85,7 +87,7 @@ add_action('admin_post_wr_save_theme_settings', function (): void {
         set_theme_mod($key, $value);
     }
 
-    foreach (['wr_address', 'wr_hours', 'wr_footer_blurb'] as $key) {
+    foreach (['wr_address', 'wr_hours', 'wr_footer_blurb', 'wr_promises'] as $key) {
         if (isset($_POST[$key])) {
             set_theme_mod($key, sanitize_textarea_field(wp_unslash((string) $_POST[$key])));
         }
@@ -230,6 +232,13 @@ function wr_render_theme_settings_page(): void
         wr_theme_settings_input('wr_rail_left', __('Header rail (left)', 'walkridge'), (string) get_theme_mod('wr_rail_left', ''));
         wr_theme_settings_input('wr_rail_right', __('Header rail (right)', 'walkridge'), (string) get_theme_mod('wr_rail_right', ''));
         echo '<p class="description">'.esc_html__('Leave the button URL empty to use the WooCommerce shop permalink.', 'walkridge').'</p>';
+    });
+
+    wr_theme_settings_card(__('What you promise', 'walkridge'), __('Shown on every page, so keep only what is true for your company. Clear a field to hide it.', 'walkridge'), function (): void {
+        echo '<label class="wr-field"><span>'.esc_html__('Promises by the booking button and in the footer, one per line', 'walkridge').'</span>';
+        echo '<textarea name="wr_promises" rows="4">'.esc_textarea(Identity::promisesText()).'</textarea></label>';
+        wr_theme_settings_input('wr_schedule_line', __('Info strip: when tours run', 'walkridge'), Identity::scheduleLine());
+        wr_theme_settings_input('wr_guide_line', __('Info strip: your guides', 'walkridge'), Identity::guideLine());
     });
 
     wr_theme_settings_card(__('Footer & social', 'walkridge'), __('Credit line, blurb, and profile URLs. Credit is removable for marketplace installs.', 'walkridge'), function (): void {

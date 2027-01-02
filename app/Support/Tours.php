@@ -25,8 +25,19 @@ class Tours
                 'duration' => __('2 hours', 'walkridge'),
                 'capacity' => __('Up to 15 guests', 'walkridge'),
                 'difficulty' => __('Moderate · 2 mi walking', 'walkridge'),
-                'difficulty_class' => 'chip-moderate',
                 'lantern' => false,
+                'image' => 'cannon',
+                'price_unit' => __('adult', 'walkridge'),
+                'ages' => __('Ages 8 and up', 'walkridge'),
+                'languages' => __('English', 'walkridge'),
+                'access' => __('Uneven ground, not wheelchair accessible', 'walkridge'),
+                'meeting' => __('Sample ticket office, 100 Sample Street', 'walkridge'),
+                'cancel' => __('Free cancellation up to 24 hours before', 'walkridge'),
+                'included' => __("Licensed guide\nRoute map to keep", 'walkridge'),
+                'excluded' => __("Parking\nGuide gratuity", 'walkridge'),
+                'bring' => __("Closed-toe shoes\nWater\nA layer for the weather", 'walkridge'),
+                'itinerary' => __("McPherson Ridge | The opening fight west of town.\nSeminary Ridge | The long view across the fields.\nCemetery Ridge | The high ground at the centre of the line.\nHigh Water Mark | Where the final assault stopped.", 'walkridge'),
+                'faq' => __("Do we walk the whole way? | Yes, about two miles with regular stops.\nDoes it run in the rain? | Yes, in light rain. Guests hear from the desk if severe weather moves the date.", 'walkridge'),
                 'excerpt' => __('A guided walk across the main ridges covering the turning points of all three days of the battle.', 'walkridge'),
                 'description' => __('<p>A guided walk across Cemetery Ridge and McPherson Ridge covering the turning points of all three days of July 1863. Led by a licensed battlefield guide. Sample desk only — tours@walkridge.test or (717) 555-0100.</p>', 'walkridge'),
             ],
@@ -40,8 +51,19 @@ class Tours
                 'duration' => __('3.5 hours', 'walkridge'),
                 'capacity' => __('Up to 24 guests', 'walkridge'),
                 'difficulty' => __('Easy · Seated, ADA accessible', 'walkridge'),
-                'difficulty_class' => 'chip-easy',
                 'lantern' => false,
+                'image' => 'wentz',
+                'price_unit' => __('adult', 'walkridge'),
+                'ages' => __('All ages', 'walkridge'),
+                'languages' => __('English', 'walkridge'),
+                'access' => __('Wheelchair accessible coach', 'walkridge'),
+                'meeting' => __('Sample ticket office, 100 Sample Street', 'walkridge'),
+                'cancel' => __('Free cancellation up to 24 hours before', 'walkridge'),
+                'included' => __("Licensed guide\nRoute map to keep", 'walkridge'),
+                'excluded' => __("Parking\nGuide gratuity", 'walkridge'),
+                'bring' => __("Closed-toe shoes\nWater\nA layer for the weather", 'walkridge'),
+                'itinerary' => __("Seminary Ridge | Seated narration along the ridge road.\nLittle Round Top | First guided stop, a short paved walk.\nHigh Water Mark | Second guided stop at the site of the final assault.", 'walkridge'),
+                'faq' => __("Is there much walking? | No. Both stops are short and you can stay on the coach.\nCan we bring a wheelchair? | Yes. Add a note when you book so the desk saves the space.", 'walkridge'),
                 'excerpt' => __('A narrated motorcoach loop of the full battlefield with two guided stops, including the site of the final assault.', 'walkridge'),
                 'description' => __('<p>A narrated motorcoach loop of the full battlefield with two guided stops, including the High Water Mark. Seated and ADA accessible. Sample desk only — tours@walkridge.test or (717) 555-0100.</p>', 'walkridge'),
             ],
@@ -55,8 +77,19 @@ class Tours
                 'duration' => __('2.5 hours', 'walkridge'),
                 'capacity' => __('Up to 12 guests', 'walkridge'),
                 'difficulty' => __('Strenuous · Rocky, hills', 'walkridge'),
-                'difficulty_class' => 'chip-strenuous',
                 'lantern' => false,
+                'image' => 'cannon',
+                'price_unit' => __('adult', 'walkridge'),
+                'ages' => __('Ages 10 and up', 'walkridge'),
+                'languages' => __('English', 'walkridge'),
+                'access' => __('Steep and rocky, not wheelchair accessible', 'walkridge'),
+                'meeting' => __('Sample ticket office, 100 Sample Street', 'walkridge'),
+                'cancel' => __('Free cancellation up to 24 hours before', 'walkridge'),
+                'included' => __("Licensed guide\nRoute map to keep", 'walkridge'),
+                'excluded' => __("Parking\nGuide gratuity", 'walkridge'),
+                'bring' => __("Closed-toe shoes\nWater\nA layer for the weather", 'walkridge'),
+                'itinerary' => __("Devil’s Den | Time among the boulders.\nValley of Death | The low ground between the rocks and the hill.\nLittle Round Top | The climb and the view.", 'walkridge'),
+                'faq' => __("How hard is the climb? | Short but steep, over loose rock.\nWhat shoes do we need? | Closed-toe shoes with grip.", 'walkridge'),
                 'excerpt' => __('A rugged hike to the most fought-over high ground of the second day, with time among the boulders below the ridge.', 'walkridge'),
                 'description' => __('<p>A rugged hike to Little Round Top and the boulders of Devil’s Den — the most fought-over high ground of the second day. Sample desk only — tours@walkridge.test or (717) 555-0100.</p>', 'walkridge'),
             ],
@@ -70,8 +103,19 @@ class Tours
                 'duration' => __('90 minutes', 'walkridge'),
                 'capacity' => __('Up to 20 guests', 'walkridge'),
                 'difficulty' => __('Easy · Evening, level ground', 'walkridge'),
-                'difficulty_class' => 'chip-easy',
                 'lantern' => true,
+                'image' => 'downtown',
+                'price_unit' => __('adult', 'walkridge'),
+                'ages' => __('Ages 8 and up, children with an adult', 'walkridge'),
+                'languages' => __('English', 'walkridge'),
+                'access' => __('Level sidewalks', 'walkridge'),
+                'meeting' => __('Lincoln Square flagpole, sample downtown meet', 'walkridge'),
+                'cancel' => __('Free cancellation up to 24 hours before', 'walkridge'),
+                'included' => __("Licensed guide\nRoute map to keep", 'walkridge'),
+                'excluded' => __("Parking\nGuide gratuity", 'walkridge'),
+                'bring' => __("Closed-toe shoes\nWater\nA layer for the weather", 'walkridge'),
+                'itinerary' => __("Lincoln Square | Meet under the flagpole.\nDavid Wills House | Letters from the week after the battle.\nBaltimore Street | The homes where families waited it out.", 'walkridge'),
+                'faq' => __("Is it scary? | No jump scares. The stories come from letters and diaries.\nIs it lit? | Your guide carries a lantern and the route follows lit streets.", 'walkridge'),
                 'excerpt' => __('An after-dark walking tour through the historic downtown, pairing real wartime accounts with candlelit storytelling.', 'walkridge'),
                 'description' => __('<p>An after-dark walking tour through historic downtown Gettysburg, pairing wartime letters with candlelit storytelling. Not a haunted house. Sample desk only — tours@walkridge.test or (717) 555-0100.</p>', 'walkridge'),
             ],
@@ -85,8 +129,19 @@ class Tours
                 'duration' => __('3 hours', 'walkridge'),
                 'capacity' => __('Up to 6 guests', 'walkridge'),
                 'difficulty' => __('Moderate · Customized route', 'walkridge'),
-                'difficulty_class' => 'chip-moderate',
                 'lantern' => false,
+                'image' => 'wentz',
+                'price_unit' => __('adult', 'walkridge'),
+                'ages' => __('All ages', 'walkridge'),
+                'languages' => __('English', 'walkridge'),
+                'access' => __('Route planned around your group', 'walkridge'),
+                'meeting' => __('Chosen with your guide', 'walkridge'),
+                'cancel' => __('Free cancellation up to 24 hours before', 'walkridge'),
+                'included' => __("Licensed guide\nRoute map to keep", 'walkridge'),
+                'excluded' => __("Parking\nGuide gratuity", 'walkridge'),
+                'bring' => __("Closed-toe shoes\nWater\nA layer for the weather", 'walkridge'),
+                'itinerary' => __("First light | Start on the ridge before the crowds.\nYour choice | Day One, Day Two or a family story.\nLast stop | A quiet place for questions.", 'walkridge'),
+                'faq' => __("Is the price for the whole group? | This sample tour is priced per adult.\nCan you follow one regiment? | Yes, with a few days’ notice.", 'walkridge'),
                 'excerpt' => __('A private dawn tour with a senior guide, customized to your interests — for up to six guests.', 'walkridge'),
                 'description' => __('<p>A private dawn tour with a senior guide, customized to your interests, for up to six guests. Sample desk only — tours@walkridge.test or (717) 555-0100.</p>', 'walkridge'),
             ],
@@ -98,7 +153,6 @@ class Tours
      */
     public static function all(?int $limit = null): array
     {
-        $defaults = self::defaults();
         $tours = [];
 
         if (function_exists('wc_get_products')) {
@@ -114,49 +168,12 @@ class Tours
                 if (! $product instanceof \WC_Product) {
                     continue;
                 }
-                $slug = $product->get_slug();
-                $meta = $defaults[$slug] ?? [
-                    'category' => 'historical',
-                    'banner' => 'tb-1',
-                    'kicker' => __('Tour', 'walkridge'),
-                    'duration' => '',
-                    'capacity' => '',
-                    'difficulty' => '',
-                    'difficulty_class' => 'chip-moderate',
-                    'lantern' => false,
-                    'excerpt' => '',
-                ];
-
-                $duration = (string) $product->get_meta('_wr_duration');
-                $capacity = (string) $product->get_meta('_wr_capacity');
-                $difficulty = (string) $product->get_meta('_wr_difficulty');
-                $category = (string) $product->get_meta('_wr_category');
-                $kicker = (string) $product->get_meta('_wr_kicker');
-
-                $tours[] = [
-                    'id' => $product->get_id(),
-                    'slug' => $slug,
-                    'title' => $product->get_name(),
-                    'url' => $product->get_permalink(),
-                    'price_html' => $product->get_price_html(),
-                    'price' => (float) $product->get_price(),
-                    'excerpt' => $product->get_short_description() !== ''
-                        ? wp_strip_all_tags($product->get_short_description())
-                        : ($meta['excerpt'] ?? ''),
-                    'category' => $category !== '' ? $category : ($meta['category'] ?? 'historical'),
-                    'banner' => $meta['banner'] ?? 'tb-1',
-                    'kicker' => $kicker !== '' ? $kicker : ($meta['kicker'] ?? __('Tour', 'walkridge')),
-                    'duration' => $duration !== '' ? $duration : ($meta['duration'] ?? ''),
-                    'capacity' => $capacity !== '' ? $capacity : ($meta['capacity'] ?? ''),
-                    'difficulty' => $difficulty !== '' ? $difficulty : ($meta['difficulty'] ?? ''),
-                    'difficulty_class' => $meta['difficulty_class'] ?? 'chip-moderate',
-                    'lantern' => ! empty($meta['lantern']) || (($category !== '' ? $category : ($meta['category'] ?? '')) === 'after-dark'),
-                ];
+                $tours[] = self::fromProduct($product);
             }
         }
 
         if ($tours === []) {
-            foreach ($defaults as $slug => $meta) {
+            foreach (self::defaults() as $slug => $meta) {
                 $tours[] = [
                     'id' => 0,
                     'slug' => $slug,
@@ -166,12 +183,16 @@ class Tours
                     'price' => (float) ($meta['price'] ?? 0),
                     'excerpt' => $meta['excerpt'],
                     'category' => $meta['category'],
+                    'category_label' => TourDetails::typeLabel($meta['category']),
+                    'image' => Identity::image($meta['image']),
+                    'price_unit' => __('adult', 'walkridge'),
+                    'cancel' => $meta['cancel'],
+                    'rating' => null,
                     'banner' => $meta['banner'],
                     'kicker' => $meta['kicker'],
                     'duration' => $meta['duration'],
                     'capacity' => $meta['capacity'],
                     'difficulty' => $meta['difficulty'],
-                    'difficulty_class' => $meta['difficulty_class'],
                     'lantern' => $meta['lantern'],
                 ];
             }
@@ -182,6 +203,72 @@ class Tours
         }
 
         return $tours;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function fromProduct(\WC_Product $product): array
+    {
+        $demo = self::defaults()[$product->get_slug()] ?? [];
+        $type = TourDetails::text($product, '_wr_category');
+        $label = TourDetails::typeLabel($type);
+        $kicker = TourDetails::text($product, '_wr_kicker');
+        $difficulty = TourDetails::text($product, '_wr_difficulty');
+
+        return [
+            'id' => $product->get_id(),
+            'slug' => $product->get_slug(),
+            // WordPress stores "&" as "&amp;", and Blade would escape it again.
+            'title' => TourDetails::plain($product->get_name()),
+            'url' => $product->get_permalink(),
+            'price_html' => $product->get_price_html(),
+            'price' => (float) $product->get_price(),
+            'price_unit' => TourDetails::priceUnit($product),
+            'excerpt' => $product->get_short_description() !== ''
+                ? TourDetails::plain($product->get_short_description())
+                : (string) ($demo['excerpt'] ?? ''),
+            'category' => sanitize_title($type),
+            'category_label' => $label,
+            'image' => self::photo($product),
+            'banner' => (string) ($demo['banner'] ?? 'tb-1'),
+            'kicker' => $kicker !== '' ? $kicker : ($label !== '' ? $label : __('Tour', 'walkridge')),
+            'duration' => TourDetails::text($product, '_wr_duration'),
+            'capacity' => TourDetails::text($product, '_wr_capacity'),
+            'difficulty' => $difficulty,
+            'cancel' => TourDetails::text($product, '_wr_cancel'),
+            'rating' => TourDetails::rating($product),
+            'lantern' => TourDetails::isEvening($product),
+        ];
+    }
+
+    /** The tour's own photo, or a bundled one for a demo tour that has none yet. */
+    public static function photo(\WC_Product $product): string
+    {
+        if ((int) $product->get_image_id() > 0) {
+            return (string) wp_get_attachment_image_url((int) $product->get_image_id(), 'medium_large');
+        }
+        $demo = self::defaults()[$product->get_slug()]['image'] ?? '';
+
+        return $demo !== '' ? Identity::image($demo) : '';
+    }
+
+    /**
+     * Tour types in use, for the filter buttons: key => label.
+     *
+     * @param  list<array<string, mixed>>  $tours
+     * @return array<string, string>
+     */
+    public static function types(array $tours): array
+    {
+        $types = [];
+        foreach ($tours as $tour) {
+            if ($tour['category'] !== '') {
+                $types[$tour['category']] ??= (string) $tour['category_label'];
+            }
+        }
+
+        return $types;
     }
 
     /**
@@ -253,11 +340,12 @@ class Tours
                 $product->set_sku($sku);
                 $product->set_menu_order($order);
                 $product->set_stock_status('instock');
-                $product->update_meta_data('_wr_duration', (string) ($spec['duration'] ?? ''));
-                $product->update_meta_data('_wr_capacity', (string) ($spec['capacity'] ?? ''));
-                $product->update_meta_data('_wr_difficulty', (string) ($spec['difficulty'] ?? ''));
-                $product->update_meta_data('_wr_category', (string) ($spec['category'] ?? 'historical'));
-                $product->update_meta_data('_wr_kicker', (string) ($spec['kicker'] ?? ''));
+                foreach ([...TourDetails::TEXT, ...TourDetails::LINES] as $key) {
+                    $value = (string) ($spec[substr($key, 4)] ?? '');
+                    if ($value !== '') {
+                        $product->update_meta_data($key, $value);
+                    }
+                }
 
                 $id = (int) $product->save();
             } catch (\WC_Data_Exception $e) {

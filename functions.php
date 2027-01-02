@@ -129,7 +129,7 @@ Application::configure()
 |--------------------------------------------------------------------------
 */
 
-collect(['setup', 'filters', 'theme-updater', 'admin', 'customizer', 'theme-settings', 'marketplace', 'forms', 'page-fields', 'block-options', 'blocks', 'blocks-content', 'shop'])
+collect(['setup', 'filters', 'theme-updater', 'admin', 'customizer', 'theme-settings', 'marketplace', 'forms', 'page-fields', 'block-options', 'blocks', 'blocks-content', 'shop', 'tour-details'])
     ->each(function ($file) {
         if (! locate_template($file = "app/{$file}.php", true, true)) {
             wp_die(

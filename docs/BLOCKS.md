@@ -40,6 +40,8 @@ If visitors see raw `<!-- wp:walkridge/...` comments, update to the latest versi
 
 **Tools → Walkridge Blocks → Add demo pages and tours as drafts** creates these as new draft pages, plus five draft tours when WooCommerce is active. Pages you already have are never changed. To get a fresh copy of a layout, move the demo page to the trash and run it again.
 
+**Other kinds of tour:** in the editor, open **Patterns → Walkridge** for a home page for ghost and evening tours, food tours, or city and history walks. Each one says what to write where. The hero photo is a bundled one, so choose your own.
+
 FAQ, roster, timeline, cards, and reviews use one line per entry with `|` columns.
 
 Do not add page custom fields for marketing copy. Theme Settings / Customizer remain for office identity (phone, hours, logo).

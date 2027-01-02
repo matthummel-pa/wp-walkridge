@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.9.1
+Stable tag: 1.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: e-commerce, custom-logo, custom-menu, featured-images, footer-widgets, theme-options, translation-ready, one-column, threaded-comments
@@ -114,6 +114,14 @@ Original compass mark (header/footer SVG; also `docs/brand/walkridge-mark.svg`):
 * Palette sample: slate `#0c1218` / `#17212c`, gold `#e0be72`, parchment `#f7f1e3`
 
 == Changelog ==
+
+= 1.10.0 =
+* New Tour details tab on each product: duration, group size, pace, ages, languages, access, meeting point, cancellation, what is included, stops and questions
+* Tour pages show those facts beside the booking button. On phones a bar keeps the price and the button in reach
+* Home page patterns for ghost, food and city tours
+* Your own tour types become the filter buttons
+* Search titles, promises and info lines no longer mention Gettysburg or licensed guides unless you do
+* Page sections show even when the script or animation does not run
 
 = 1.9.1 =
 * Cart, checkout, account, posts, plain pages and search keep a side margin, readable headings and lists

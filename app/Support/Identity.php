@@ -125,6 +125,44 @@ class Identity
         return __('Licensed-guide battlefield tours. Walking, bus, and evening lantern experiences for individuals, families, and groups.', 'walkridge');
     }
 
+    /**
+     * Short promises by the booking button and in the footer, one per line in Theme Settings.
+     *
+     * @return list<string>
+     */
+    public static function promises(): array
+    {
+        $rows = preg_split('/\r\n|\r|\n/', self::promisesText()) ?: [];
+
+        return array_values(array_filter(array_map('trim', $rows), static fn (string $row): bool => $row !== ''));
+    }
+
+    public static function promisesText(): string
+    {
+        $mod = get_theme_mod('wr_promises', null);
+
+        return is_string($mod) ? $mod : implode("\n", [
+            __('Secure checkout', 'walkridge'),
+            __('Association-licensed guides', 'walkridge'),
+        ]);
+    }
+
+    /** Info strip line about when tours run. Saved empty, the strip leaves it out. */
+    public static function scheduleLine(): string
+    {
+        $mod = get_theme_mod('wr_schedule_line', null);
+
+        return is_string($mod) ? trim($mod) : __('Tours depart daily, rain or shine', 'walkridge');
+    }
+
+    /** Info strip line about the guides. Saved empty, the strip leaves it out. */
+    public static function guideLine(): string
+    {
+        $mod = get_theme_mod('wr_guide_line', null);
+
+        return is_string($mod) ? trim($mod) : __('Association-licensed guides', 'walkridge');
+    }
+
     public static function ctaLabel(): string
     {
         $label = trim((string) get_theme_mod('wr_cta_label', ''));

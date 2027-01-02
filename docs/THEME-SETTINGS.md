@@ -14,6 +14,10 @@ The same settings as the Customizer, shown as visual cards:
 
 Saving here is the same as saving Identity in the Customizer. The two never fight.
 
+## What you promise
+
+The lines by the booking button and in the footer, one per line, plus the two info strip lines about when tours run and who guides them. They show on every page, so keep only what is true for your company. Clear a field to hide it.
+
 ## Colour theme
 
 **Light parchment is the default.** Theme Settings → Advanced (or Customize → Identity) sets `wr_color_scheme` to `light` or `dark`. The header sun/moon control still lets each visitor switch; that choice is stored in the browser (`wr-color-scheme`) and does not change the site-wide default.

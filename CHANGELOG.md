@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+## 1.10.0 — 2027-01-02
+
+Tour pages that answer what people ask before they book, and a theme that fits any town.
+
+Tours
+
+- New **Tour details** tab on every WooCommerce product: duration, group size, pace, price unit, cancellation, tour type, photo label, evening look, ages, languages, accessibility, meeting point with a map link, what's included, not included, what to bring, stops and questions. The cards already showed some of these, but there was no screen to set them
+- The tour page shows the facts above the booking button, your promises below it, then what's included, the stops and the questions. An empty field shows nothing
+- On phones, the bottom bar on a tour page shows the price and goes to the calendar or the button
+- Tour cards use the tour's photo, show its cancellation line, and show a rating only when the tour has real WooCommerce reviews
+- Tour Grid filter buttons come from your own tour types. They were always "Historical" and "After dark"
+- Tours with stops print TouristTrip data, and visible questions print FAQPage data. The `walkridge/structured_data` filter changes or removes it
+
+Any town, any kind of tour
+
+- Home page patterns for ghost and evening tours, food tours, and city and history walks. They hold no made-up numbers
+- The home page search title and the default descriptions use your name and tagline. They said "Licensed Gettysburg Tours" on every site. **Check your home page title after updating**, or set the Header tagline in Theme Settings
+- New **What you promise** card in Theme Settings for the lines by the booking button, in the footer and in the info strip. "Free cancellation" is no longer there by default. Add it if it is your policy
+- The notes about a sample address and phone number show only with the concept badge on
+
+Design
+
+- The Home hero puts the buttons above the two path cards, so they are on screen without scrolling
+- Phones drop the second Book button from the header, so the company name fits. The concept badge no longer covers the text
+- Sections are visible by default. They used to stay blank until the script ran, and tall ones stayed blank on phones until well into view. Nothing moves when the visitor asks for less motion
+- Tour facts are plain gold and slate. The blue, purple and green labels are gone
+- Demo Tours page lists each tour once, and demo copy no longer explains WooCommerce. The sample "4.9★ average rating" is gone
+
 ## 1.9.1 — 2027-01-02
 
 Display fixes found while testing 1.9.0 on WordPress 7.2 with WooCommerce 11.4.2. None of them were caused by WordPress 7.2. Results: `docs/qa/wordpress-7.2.md`.

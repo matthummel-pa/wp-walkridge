@@ -70,15 +70,7 @@ class Seo
         $brand = Identity::brandName();
 
         if (is_front_page()) {
-            $parts['title'] = self::clip(
-                sprintf(
-                    /* translators: 1: brand name, 2: brand subtitle */
-                    __('%1$s %2$s — Licensed Gettysburg Tours', 'walkridge'),
-                    $brand,
-                    Identity::brandSub()
-                ),
-                60
-            );
+            $parts['title'] = self::homeTitle();
             unset($parts['tagline'], $parts['site']);
 
             return $parts;
@@ -95,6 +87,24 @@ class Seo
         }
 
         return $parts;
+    }
+
+    /**
+     * Name plus tagline, both from Theme Settings. Drops a part, rather than cut it, at 60 characters.
+     */
+    private static function homeTitle(): string
+    {
+        $brand = Identity::brandName();
+        $full = trim($brand.' '.Identity::brandSub());
+        $tagline = Identity::tagline();
+
+        foreach ([$full.' — '.$tagline, $brand.' — '.$tagline, $full] as $title) {
+            if (mb_strlen($title) <= 60) {
+                return $title;
+            }
+        }
+
+        return self::clip($full, 60);
     }
 
     public static function render(): void
@@ -200,14 +210,16 @@ class Seo
 
         if (is_home() && ! is_front_page()) {
             return self::clip(
-                __('News and notes from licensed-guide battlefield tours in Gettysburg, PA.', 'walkridge'),
+                /* translators: %s: company name */
+                sprintf(__('News and notes from %s: new dates, routes and what to know before you come.', 'walkridge'), self::company()),
                 160
             );
         }
 
         if (is_post_type_archive('product') || (function_exists('is_shop') && is_shop())) {
             return self::clip(
-                __('Book licensed-guide Gettysburg battlefield tours — walking, bus, lantern, and private sunrise experiences.', 'walkridge'),
+                /* translators: %s: company name */
+                sprintf(__('Book a tour with %s. Compare length, group size and price, then pick your date.', 'walkridge'), self::company()),
                 160
             );
         }
@@ -230,14 +242,14 @@ class Seo
     private static function descriptionForSlug(string $slug): string
     {
         return match ($slug) {
-            'tours' => __('Choose licensed-guide Gettysburg battlefield tours — walking, bus, lantern walk, and private sunrise experiences. Small groups, Association-licensed guides.', 'walkridge'),
-            'guides' => __('Meet Association-licensed Gettysburg battlefield guides. Walking, bus, lantern, and private sunrise tours led by historians who know the ground.', 'walkridge'),
-            'area' => __('Plan your Gettysburg visit — battlefield ridges, downtown Lincoln Square, lodging nearby, and how our licensed-guide tours fit the day.', 'walkridge'),
-            'contact' => sprintf(
-                /* translators: %s: brand name */
-                __('Contact %s Battlefield Tours in Gettysburg, PA — phone, email, ticket-office hours, gift certificates, groups, and FAQ.', 'walkridge'),
-                Identity::brandName()
-            ),
+            /* translators: %s: company name */
+            'tours' => sprintf(__('Compare every tour from %s by length, pace, group size and price, then pick a date and book.', 'walkridge'), self::company()),
+            /* translators: %s: company name */
+            'guides' => sprintf(__('Meet the guides at %s: who leads each tour, what they know best and how to ask for one.', 'walkridge'), self::company()),
+            /* translators: %s: company name */
+            'area' => sprintf(__('Plan your visit with %s: where to meet, where to park, how to get here and what is nearby.', 'walkridge'), self::company()),
+            /* translators: %s: company name */
+            'contact' => sprintf(__('Contact %s by phone, email or form. Office hours, groups, gift certificates and common questions.', 'walkridge'), self::company()),
             default => '',
         };
     }
@@ -291,6 +303,11 @@ class Seo
         }
 
         return Identity::image('cannon');
+    }
+
+    private static function company(): string
+    {
+        return trim(Identity::brandName().' '.Identity::brandSub());
     }
 
     private static function clip(string $text, int $max): string
