@@ -1114,7 +1114,8 @@ main > .wrfm{ max-width:var(--maxw); margin:2rem auto; padding-inline:var(--gutt
 .woocommerce div.product .woocommerce-tabs ul.tabs li.active{
   background: var(--color-surface-2);
 }
-.woocommerce div.product .woocommerce-tabs ul.tabs li a{ color: var(--gold-300); }
+.woocommerce div.product .woocommerce-tabs ul.tabs li a,
+.woocommerce div.product .woocommerce-tabs ul.tabs li.active a{ color: var(--gold-300); }
 .woocommerce div.product .woocommerce-tabs ul.tabs::before{ border-bottom-color: var(--color-border); }
 
 /* Notices, cart, checkout, forms */
@@ -1701,6 +1702,9 @@ select:focus-visible,
 
 /* ── WooCommerce — light mode adjustments ───────────────────── */
 [data-theme="light"] .woocommerce-page-wrap { color: var(--color-ink); }
+/* The gold-300 tab links were 1.38:1 on the white tab. */
+[data-theme="light"] .woocommerce div.product .woocommerce-tabs ul.tabs li a,
+[data-theme="light"] .woocommerce div.product .woocommerce-tabs ul.tabs li.active a { color: var(--gold-800); }
 [data-theme="light"] .woocommerce-page-wrap a,
 [data-theme="light"] .woocommerce-message a,
 [data-theme="light"] .woocommerce-info a,
@@ -1767,7 +1771,7 @@ select:focus-visible,
 [data-theme="light"] .hgb-cal-day.hgb-open { color: var(--slate-950); border-color: var(--color-border); }
 [data-theme="light"] .hgb-cal-day.hgb-open:hover { background: rgba(178, 137, 54, 0.08); border-color: var(--gold-600); }
 [data-theme="light"] .hgb-cal-day.hgb-past,
-[data-theme="light"] .hgb-cal-day.hgb-no-slots { color: rgba(30, 16, 4, 0.22); }
+[data-theme="light"] .hgb-cal-day.hgb-no-slots { color: var(--color-ink-soft); }
 [data-theme="light"] .hgb-cal-day.hgb-sold-out { color: rgba(30, 16, 4, 0.25); }
 [data-theme="light"] .hgb-time-btn { background: var(--parchment-100); color: var(--slate-950); border-color: var(--color-border); }
 [data-theme="light"] .hgb-time-btn small { color: var(--color-ink-soft); }
@@ -2646,5 +2650,120 @@ select:focus-visible,
   box-shadow: 0 0 0 1px rgba(80, 58, 28, 0.28);
 }
 
+/* ── 1.9.1 — plain pages, posts, search, cart, checkout, account ─────
+   The theme's own sections bring their own .wrap. Everything else placed
+   straight in <main> (core blocks, WooCommerce blocks, posts) needs one. */
+:root{ --field-border: rgba(240,217,160,0.5); }
+[data-theme="light"]{ --field-border: var(--gold-700); }
 
+.main > :not(.section, .hero, .page-intro, .marquee, .info-strip, .breadcrumb, .wrap, .wrfm, .alignfull),
+.sidebar{
+  margin-inline: max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter)));
+}
+.main > :not(.section, .hero, .page-intro, .marquee, .info-strip, .breadcrumb, .wrap, .wrfm) + :not(.section, .hero, .page-intro, .marquee, .info-strip, .breadcrumb, .wrap, .wrfm),
+.e-content > * + *{ margin-top:1.1rem; }
+.main > :last-child:not(.section, .hero, .page-intro, .marquee, .info-strip, .wrap, .wrfm){ margin-bottom: clamp(2.6rem, 5vw, 4.4rem); }
+.main > .alignfull{ margin-inline:0; }
+.main > .alignwide{ width:auto; max-width:none; }
 
+.page-header{ padding-top: clamp(2.4rem, 5vw, 4rem); margin-bottom:1.6rem; }
+.page-header h1,
+.h-entry > header h1{ font-size: clamp(1.9rem, 4.4vw, 3rem); letter-spacing:-0.02em; overflow-wrap:anywhere; }
+.main > h2.wp-block-heading,
+.e-content > h2{ font-size: clamp(1.5rem, 3vw, 2.1rem); }
+.main > h3.wp-block-heading,
+.e-content > h3{ font-size:1.35rem; }
+.main > h2.wp-block-heading:not(:first-child),
+.main > h3.wp-block-heading:not(:first-child),
+.e-content > :is(h2, h3):not(:first-child){ margin-top:2.2rem; }
+
+/* Line length, without moving centred text off centre. The start margin above still sets the edge. */
+.main > :is(p, .wp-block-list, .wp-block-quote):not(.has-text-align-center, .has-text-align-right){
+  max-inline-size:72ch;
+}
+.main > article:not(.section) > :is(.entry-summary, .e-content) > :is(p, ul, ol, blockquote){ max-width:72ch; }
+
+:is(.main, .e-content) > ul.wp-block-list{ list-style:disc; padding-inline-start:1.3rem; }
+:is(.main, .e-content) > ol.wp-block-list{ list-style:decimal; padding-inline-start:1.5rem; }
+:is(.main, .e-content) > .wp-block-quote{ border-inline-start:3px solid var(--gold-600); padding-inline-start:1.1rem; }
+:is(.main, .e-content) > :is(p, ul, ol, blockquote) a:not(.button, .btn, .wp-element-button),
+.main > article .entry-summary a,
+.comments a,
+.h-entry > header a,
+.sidebar a{ color: var(--gold-300); text-decoration:underline; text-underline-offset:0.18em; }
+[data-theme="light"] :is(.main, .e-content) > :is(p, ul, ol, blockquote) a:not(.button, .btn, .wp-element-button),
+[data-theme="light"] :is(.main > article .entry-summary, .comments, .h-entry > header, .sidebar) a{ color: var(--gold-800); }
+
+/* Posts in lists, and a single post. */
+.main > article:not(.section):not(.h-entry){ padding-bottom:1.4rem; border-bottom:1px solid var(--color-border); }
+.entry-title{ font-size: clamp(1.3rem, 2.6vw, 1.7rem); }
+.entry-title a{ display:inline-block; text-decoration:none; }
+.entry-title a:hover{ text-decoration:underline; }
+.main > article:not(.section) > header + div{ margin-top:0.8rem; }
+.main > article:not(.section) > header :is(time, p){ color: var(--color-ink-soft); font-size:0.92rem; }
+.h-entry{ padding-top: clamp(2.4rem, 5vw, 4rem); }
+.h-entry .e-content{ margin-top:1.6rem; }
+.comments{ margin-top:2.8rem; padding-top:1.8rem; border-top:1px solid var(--color-border); }
+.comments :is(h2, h3){ font-size:1.4rem; margin-bottom:0.8rem; }
+.comment-list{ margin-bottom:2rem; }
+.comment-list .children{ padding-inline-start:1.3rem; }
+.comment-list .comment-body{ padding-block:1rem; border-bottom:1px solid var(--color-border); }
+.comment-form > * + *{ margin-top:1rem; }
+.comment-form label{ display:block; font-weight:700; margin-bottom:0.3rem; }
+.comment-form-cookies-consent{ display:flex; align-items:center; }
+/* The label toggles the box too, so its padding fills the gap and makes a 44px target. */
+.comment-form-cookies-consent label{ display:flex; align-items:center; min-height:44px; padding-inline-start:0.6rem; font-weight:400; margin:0; }
+.comment-form-cookies-consent input{ width:24px; height:24px; flex:none; }
+
+/* Form fields: Tailwind's reset takes the border off, so every form sets its own. */
+.field label{ display:block; margin-bottom:0.3rem; }
+.field :is(input, select, textarea):not([type="checkbox"], [type="radio"]),
+.comment-form :is(input[type="text"], input[type="email"], input[type="url"], textarea),
+.search-form input[type="search"]{
+  width:100%; min-height:44px; padding:0.6rem 0.75rem;
+  border:1px solid var(--field-border); border-radius: var(--radius-sm);
+  background: var(--color-surface); color: var(--color-ink); font: inherit;
+}
+.comment-form :is(input[type="text"], input[type="email"], input[type="url"], textarea){ max-width:40rem; }
+.comment-form textarea{ min-height:9rem; display:block; }
+[data-theme="light"] .field :is(input, select, textarea),
+[data-theme="light"] .contact-form textarea{ border-color: var(--field-border); }
+.search-form{ display:flex; flex-wrap:wrap; gap:0.7rem; max-width:34rem; }
+.search-form label{ flex:1 1 14rem; }
+.search-form button,
+.comment-form .submit{
+  min-height:44px; padding:0.7rem 1.3rem; border:0; border-radius: var(--radius-sm); clip-path: var(--ticket);
+  background: var(--gold-500); color: var(--color-on-gold); font-weight:700; cursor:pointer;
+}
+:is(.search-form button, .comment-form .submit):hover{ background: var(--gold-300); }
+/* clip-path would cut an outline off, so the focus ring sits inside the button. */
+:is(.search-form button, .comment-form .submit):focus-visible{ outline:3px solid var(--color-on-gold); outline-offset:-6px; }
+
+.alert{
+  padding:0.9rem 1.1rem; background: var(--color-surface); color: var(--color-ink);
+  border:1px solid var(--color-border); border-inline-start:4px solid var(--gold-600);
+}
+.alert--success{ border-inline-start-color: var(--slate-400); }
+.alert--warning{ border-inline-start-color: var(--brick); }
+
+/* WooCommerce floats the gallery and summary at 48%. Inside this theme's grid that left
+   each at about half of its own column, and cut Saturday off the booking calendar. */
+.woocommerce div.product.wr-single-product :is(div.images, div.summary){ float:none; width:100%; min-width:0; }
+/* A page link colour on a gold button read as cream on gold (1.58:1). */
+.woocommerce-page-wrap a.button,
+.woocommerce ul.products li.product a.button{ color: var(--color-on-gold); }
+/* WooCommerce's password eye is 22px. */
+.woocommerce form .show-password-input{ min-width:44px; min-height:44px; }
+/* The eye is a black picture, so it vanished on the dark field. */
+:root:not([data-theme="light"]) .woocommerce form .show-password-input::before{ filter:invert(1); }
+/* WooCommerce puts a 1em icon 24px in. The theme's padding had left the text under it. */
+:is(.woocommerce-message, .woocommerce-info, .woocommerce-error).wr-wc-notice{ padding-inline-start:3.4rem; }
+/* Its product row pulls 8px past each edge on purpose. */
+.wp-block-woocommerce-empty-cart-block .wc-block-grid__products{ margin-inline:0; }
+
+/* Checkout fields stay white in both colour themes, and their labels sit inside them. In dark
+   they inherited cream (1.12:1). WooCommerce's red for an error still wins. */
+:is(.wc-block-components-text-input, .wc-blocks-components-select__container, .wc-block-components-combobox):not(.has-error) label{ color:#2b2d2f; }
+
+/* "per person" was 2.84:1 on the white card. */
+[data-theme="light"] .tour-price small{ color: var(--color-ink-soft); }

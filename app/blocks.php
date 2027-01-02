@@ -343,7 +343,7 @@ add_action('init', function (): void {
     register_block_pattern('walkridge/page-intro-pattern', [
         'title' => __('Walkridge — Page intro', 'walkridge'),
         'categories' => ['walkridge'],
-        'content' => '<!-- wp:walkridge/page-intro /-->\n<!-- wp:walkridge/info-strip /-->',
+        'content' => "<!-- wp:walkridge/page-intro /-->\n\n<!-- wp:walkridge/info-strip /-->",
     ]);
     register_block_pattern('walkridge/home-pattern', [
         'title' => __('Walkridge — Home starter', 'walkridge'),

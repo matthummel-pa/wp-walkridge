@@ -49,7 +49,7 @@
     </div>
 
     @if(\App\Support\Identity::showDemoChrome())
-      <a href="{{ home_url('/') }}" class="concept-badge" aria-label="{{ __('This is a design concept by Matt Hummel', 'walkridge') }}">
+      <a href="{{ home_url('/') }}" class="concept-badge">
         <span class="dot" aria-hidden="true"></span> {{ __('Concept · Matt Hummel', 'walkridge') }}
       </a>
     @endif
