@@ -2677,9 +2677,9 @@ select:focus-visible,
 .main > h3.wp-block-heading:not(:first-child),
 .e-content > :is(h2, h3):not(:first-child){ margin-top:2.2rem; }
 
-/* Line length, without moving centred text off centre. */
+/* Line length, without moving centred text off centre. The start margin above still sets the edge. */
 .main > :is(p, .wp-block-list, .wp-block-quote):not(.has-text-align-center, .has-text-align-right){
-  padding-inline-end: max(0px, calc(100% - 72ch));
+  max-inline-size:72ch;
 }
 .main > article:not(.section) > :is(.entry-summary, .e-content) > :is(p, ul, ol, blockquote){ max-width:72ch; }
 
@@ -2710,8 +2710,9 @@ select:focus-visible,
 .comment-list .comment-body{ padding-block:1rem; border-bottom:1px solid var(--color-border); }
 .comment-form > * + *{ margin-top:1rem; }
 .comment-form label{ display:block; font-weight:700; margin-bottom:0.3rem; }
-.comment-form-cookies-consent{ display:flex; gap:0.6rem; align-items:flex-start; }
-.comment-form-cookies-consent label{ font-weight:400; margin:0; }
+.comment-form-cookies-consent{ display:flex; align-items:center; }
+/* The label toggles the box too, so its padding fills the gap and makes a 44px target. */
+.comment-form-cookies-consent label{ display:flex; align-items:center; min-height:44px; padding-inline-start:0.6rem; font-weight:400; margin:0; }
 .comment-form-cookies-consent input{ width:24px; height:24px; flex:none; }
 
 /* Form fields: Tailwind's reset takes the border off, so every form sets its own. */
@@ -2752,9 +2753,17 @@ select:focus-visible,
 .woocommerce-page-wrap a.button,
 .woocommerce ul.products li.product a.button{ color: var(--color-on-gold); }
 /* WooCommerce's password eye is 22px. */
-.woocommerce form .show-password-input{ min-width:24px; min-height:24px; }
+.woocommerce form .show-password-input{ min-width:44px; min-height:44px; }
+/* The eye is a black picture, so it vanished on the dark field. */
+:root:not([data-theme="light"]) .woocommerce form .show-password-input::before{ filter:invert(1); }
+/* WooCommerce puts a 1em icon 24px in. The theme's padding had left the text under it. */
+:is(.woocommerce-message, .woocommerce-info, .woocommerce-error).wr-wc-notice{ padding-inline-start:3.4rem; }
 /* Its product row pulls 8px past each edge on purpose. */
 .wp-block-woocommerce-empty-cart-block .wc-block-grid__products{ margin-inline:0; }
+
+/* Checkout fields stay white in both colour themes, and their labels sit inside them. In dark
+   they inherited cream (1.12:1). WooCommerce's red for an error still wins. */
+:is(.wc-block-components-text-input, .wc-blocks-components-select__container, .wc-block-components-combobox):not(.has-error) label{ color:#2b2d2f; }
 
 /* "per person" was 2.84:1 on the white card. */
 [data-theme="light"] .tour-price small{ color: var(--color-ink-soft); }

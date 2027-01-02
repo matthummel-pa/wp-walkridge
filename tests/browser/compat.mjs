@@ -2,11 +2,12 @@
  * Browser checks for a throwaway site running Walkridge with the demo pages published.
  *
  *   npm i --no-save playwright axe-core
+ *   npx playwright install chromium
  *   BASE_URL=http://localhost:8080 node tests/browser/compat.mjs
  *
  * Needs WooCommerce, the demo content, "Hello world!" and "Sample Page", and admin/admin123
  * (ADMIN_USER / ADMIN_PASS). If Walkridge Bookings is active, set TOUR to a tour slug with an
- * open departure. It creates two draft pages. Never point it at a live site.
+ * open departure. Without one, the calendar check is reported as skipped. It creates two draft pages. Never point it at a live site.
  */
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -57,8 +58,26 @@ async function front([path, width, theme]) {
   await context.addInitScript((t) => localStorage.setItem('wr-theme-pref', t), theme);
   const page = await open(context);
   const name = `${path} ${width}px ${theme}`;
+  // WooCommerce sends an empty checkout to the cart page, so put something in the cart first.
+  if (path === '/checkout/') {
+    await page.goto(`${base}/shop/`);
+    await page.waitForLoadState('networkidle'); // The mini cart sets the session cookie.
+    const added = await page.evaluate(async () => {
+      const api = (p, o) => fetch(`/?rest_route=/wc/store/v1/${p}`, o);
+      const nonce = (await api('cart')).headers.get('Nonce');
+      for (const product of await (await api('products&type=simple')).json()) {
+        const r = await api('cart/add-item', { method: 'POST', headers: { 'Content-Type': 'application/json', Nonce: nonce }, body: JSON.stringify({ id: product.id, quantity: 1 }) });
+        if (r.ok) return true;
+      }
+      return false;
+    });
+    check(`${name}: cart filled for the checkout`, added);
+    page.problems = [];
+  }
   const response = await page.goto(base + path);
   await page.waitForTimeout(500);
+  // WooCommerce shows grey placeholders until its cart request returns.
+  if (path === '/checkout/') await page.waitForFunction(() => document.querySelector('.wc-block-checkout__form') && !document.querySelector('[class*="wc-block-components-skeleton"]'), null, { timeout: 30000 }).catch(() => {});
   // Sections fade in as they scroll into view. axe skips them until they have.
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 600) {
@@ -70,6 +89,7 @@ async function front([path, width, theme]) {
   await page.waitForTimeout(900);
 
   check(`${name}: status`, response.status() === (path === '/not-a-page/' ? 404 : 200), String(response.status()));
+  check(`${name}: no redirect`, new URL(page.url()).pathname === new URL(base + path).pathname, page.url());
   const seen = await page.evaluate(() => {
     const gutter = [...document.querySelectorAll('main, aside.sidebar')].flatMap((root) => {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -95,6 +115,10 @@ async function front([path, width, theme]) {
       leaked: document.body.innerText.match(/<!-- wp:|\\n|Hook this into|(Warning|Notice|Deprecated|Fatal error): .*/)?.[0] ?? '',
       gutter: gutter.slice(0, 3),
       bare,
+      // A paragraph's own text box, without its padding.
+      narrow: [...document.querySelectorAll('main > p')].filter((p) => p.textContent.length > 80)
+        .map((p) => p.clientWidth - parseFloat(getComputedStyle(p).paddingLeft) - parseFloat(getComputedStyle(p).paddingRight))
+        .filter((w) => w < Math.min(innerWidth * 0.8, 500)),
     };
   });
   check(`${name}: colour theme applied`, (seen.theme || 'dark') === theme, seen.theme);
@@ -102,6 +126,7 @@ async function front([path, width, theme]) {
   check(`${name}: no sideways scroll`, seen.overflow <= 0, `${seen.overflow}px`);
   check(`${name}: no code or notices in the text`, seen.leaked === '', seen.leaked);
   check(`${name}: text keeps a side margin`, seen.gutter.length === 0, seen.gutter);
+  check(`${name}: paragraphs have a readable width`, seen.narrow.length === 0, seen.narrow);
   check(`${name}: form fields have a visible edge`, seen.bare.length === 0, seen.bare);
   check(`${name}: console is clean`, page.problems.length === 0, page.problems.slice(0, 3));
 
@@ -109,10 +134,11 @@ async function front([path, width, theme]) {
     const wide = await page.evaluate(() => {
       const w = (s) => document.querySelector(s)?.getBoundingClientRect().width ?? 0;
       const grid = document.querySelector('.hgb-cal-grid');
-      return { page: w('div.product'), summary: w('div.summary'), clipped: grid ? grid.scrollWidth - grid.clientWidth : 0 };
+      return { page: w('div.product'), summary: w('div.summary'), clipped: grid ? grid.scrollWidth - grid.clientWidth : null };
     });
     check(`${name}: booking column uses its space`, wide.summary >= wide.page * (width >= 900 ? 0.45 : 0.95), wide);
-    check(`${name}: calendar shows all seven days`, wide.clipped <= 1, wide);
+    if (wide.clipped === null) console.log(`SKIP  ${name}: calendar shows all seven days (no open departure)`);
+    else check(`${name}: calendar shows all seven days`, wide.clipped <= 1, wide);
   }
 
   await page.evaluate(axe);
@@ -122,7 +148,7 @@ async function front([path, width, theme]) {
   await context.close();
 }
 
-const queue = paths.flatMap((p) => [[p, 320, 'light'], [p, 390, 'dark'], [p, 1280, 'light'], [p, 1280, 'dark']]);
+const queue = paths.flatMap((p) => [[p, 320, 'light'], [p, 390, 'dark'], [p, 1280, 'light'], [p, 1280, 'dark'], ...(p === '/sample-page/' ? [[p, 1920, 'light']] : [])]);
 const fronts = Promise.all(Array.from({ length: 6 }, async () => {
   while (queue.length) await front(queue.shift());
 }));
@@ -196,6 +222,8 @@ await editorReady(titles);
 const intro = '<!-- wp:walkridge/page-intro {"heading":"Meet the guides"} /-->';
 for (const [kind, data] of Object.entries({
   'intro with a heading': { content: intro },
+  'uppercase tag in Custom HTML': { content: '<!-- wp:html --><H1>About</H1><!-- /wp:html -->' },
+  'h1 only in a comment': { content: '<!-- wp:html --><!-- <h1>Old</h1> --><p>Text</p><!-- /wp:html -->' },
   'blank intro': { content: '<!-- wp:walkridge/page-intro /-->' },
   'password form': { content: intro, password: 'x' },
   'page two of a split page': { content: `${intro}\n\n<!-- wp:nextpage --><!--nextpage--><!-- /wp:nextpage -->\n\n<!-- wp:paragraph --><p>Two</p><!-- /wp:paragraph -->` },

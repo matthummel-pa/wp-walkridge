@@ -30,6 +30,7 @@
 | --- | --- | --- |
 | Automated checks, Pro, Freemius switched off | 399 passed, 240 failed | 643 passed, 0 failed |
 | Automated checks, Free, Freemius on | not run | 641 passed, 3 failed before the Appearance menu fix; 644 passed, 0 failed after |
+| Wider checks added after code review (filled checkout, 1920px screen, h1 cases), Free and Pro | not run | 790 passed, 7 failed before the last fixes; 797 passed, 0 failed after, in both |
 | Freemius screen on a new Free install: opens, Skip works, Theme Settings loads | not run | passed |
 | All 22 blocks insert, preview, save and reopen | passed | passed |
 | Book a date and pay through the block checkout | passed | passed |

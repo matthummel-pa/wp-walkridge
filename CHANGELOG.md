@@ -7,6 +7,9 @@
 Display fixes found while testing 1.9.0 on WordPress 7.2 with WooCommerce 11.4.2. None of them were caused by WordPress 7.2. Results: `docs/qa/wordpress-7.2.md`.
 
 - Cart, checkout, account, posts, plain pages, archives, search and the 404 page keep a side margin. Headings, lists, links and quotes outside the theme's own sections are styled
+- Checkout field labels are readable in dark mode. They were cream on white
+- Paragraphs and lists on plain pages keep a readable width on screens wider than about 1440px
+- The show-password eye is visible in dark mode, and the icon on WooCommerce notices no longer covers the text
 - Contact, comment and search fields have a visible border
 - Tour pages use the full width on desktop. WooCommerce's column widths had squeezed the photo and the booking form
 - Product tabs, notices, "per person" price notes and the "Choose a date" buttons meet 4.5:1 contrast in light and dark

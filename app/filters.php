@@ -54,3 +54,11 @@ add_filter('the_content', function ($content) {
 
     return is_string($stripped) ? $stripped : $content;
 }, 8);
+
+/**
+ * Whether rendered HTML holds a real h1, in any letter case. Text inside comments doesn't count.
+ */
+function has_h1(string $html): bool
+{
+    return (new \WP_HTML_Tag_Processor($html))->next_tag(['tag_name' => 'H1']);
+}
