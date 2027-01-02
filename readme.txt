@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.8.1
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: e-commerce, custom-logo, custom-menu, featured-images, footer-widgets, theme-options, translation-ready, one-column, threaded-comments
@@ -34,7 +34,7 @@ Screenshots: docs/marketplace/screenshots/ in the git repo. Fiction: 555 phones,
 * Self-hosted fonts (Archivo Black, Atkinson Hyperlegible, IBM Plex Mono — SIL OFL)
 * Self-hosted Wikimedia / public-domain Gettysburg imagery in `public/images/`
 * Translation-ready (`walkridge`)
-* Walkridge Pro: Bookings (WooCommerce tour slots), Field Map (interactive battlefield map) and Block Generator
+* Walkridge Pro: Bookings (WooCommerce tour slots), Field Map (interactive map of your stops) and Block Generator
 
 = WordPress.org note =
 
@@ -114,6 +114,10 @@ Original compass mark (header/footer SVG; also `docs/brand/walkridge-mark.svg`):
 * Palette sample: slate `#0c1218` / `#17212c`, gold `#e0be72`, parchment `#f7f1e3`
 
 == Changelog ==
+
+= 1.9.0 =
+* Pro: Walkridge Field Map 2.0. A working pin editor, maps for any town, guest search and filters, and a printable list of stops
+* The Area Map block shows Field Map at full width
 
 = 1.8.1 =
 * Security: repaired block content is cleaned again before it shows

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 1.9.0 — 2027-01-01
+
+Field Map rebuilt.
+
+Walkridge Field Map 2.0.0
+
+- Rebuilt pin editor (Tools → Field Map). Add, drag, reorder, hide and delete pins, find an address, and save everything at once. The 1.x editor looked for parts of the page that didn't exist
+- Works for any town. New maps start empty, and the Gettysburg pins are a sample you can load. Sites already showing them keep them
+- The map and the list of places now show on the page instead of behind a button, and the list works without JavaScript
+- Guests can search, filter by category, get directions, and build a list of stops to open in Google Maps or print
+- Pins and popups work by keyboard
+- Printed lists use your site name and your own contact line. They used to carry a sample phone number and address
+- Leaflet is now included in the plugin. The PDF library that loaded from another site is gone
+- The Area Map block shows Field Map at full width
+
 ## 1.8.1 — 2027-01-01
 
 Security and booking fixes.

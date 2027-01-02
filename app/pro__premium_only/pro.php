@@ -10,7 +10,7 @@
  *
  * Pro adds:
  * - Walkridge Bookings (date and time slots, party pricing) as an installable plugin
- * - Walkridge Field Map (interactive battlefield map) as an installable plugin
+ * - Walkridge Field Map (interactive map of your stops) as an installable plugin
  * - Tools → Block Generator (no-code custom blocks)
  */
 

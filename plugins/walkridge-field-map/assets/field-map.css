@@ -1,103 +1,122 @@
-/*
- * Walkridge Field Map — plugin CSS.
- * Structural map container rules only; visual tokens come from the
- * parent theme's walkridge.css custom properties.
- */
-
-/* ── Map overlay ─────────────────────────────────────────────── */
-.map-field-overlay {
-  display: flex;
-  align-items: center;
-  padding: 1rem;
-  z-index: 320;
+/* Walkridge Field Map. Colors follow the Walkridge theme and fall back to plain ones elsewhere. */
+.wrfm {
+  --wrfm-bg: var(--color-surface, #fff);
+  --wrfm-ink: var(--color-ink, #1b1b1b);
+  --wrfm-soft: var(--color-ink-soft, #4a4a4a);
+  --wrfm-line: var(--color-border, rgba(0, 0, 0, 0.2));
+  --wrfm-accent: var(--gold-500, #1f4e79);
+  --wrfm-on-accent: var(--color-on-gold, #fff);
+  container-type: inline-size;
+  color: var(--wrfm-ink);
 }
-.map-field-overlay[hidden] { display: none !important; }
-
-.map-overlay-panel {
-  max-width: min(1100px, 100%);
-  width: 100%;
-  height: min(86vh, 840px);
-  max-height: 92vh;
+.wrfm [hidden] { display: none !important; }
+.wrfm .screen-reader-text {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
-
-.map-overlay-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  padding: 0.55rem 0.7rem 0.75rem;
+.wrfm__head { margin-bottom: 1.5rem; max-width: 65ch; }
+.wrfm__grid { display: grid; gap: 1.5rem; }
+.wrfm__map-wrap { min-width: 0; }
+.wrfm__map {
+  height: min(var(--wrfm-height), 60svh);
+  border: 1px solid var(--wrfm-line);
+  border-radius: 4px;
+  background: #e8e4da;
+  z-index: 0;
 }
-
-.map-overlay-body .diorama-stage {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  height: auto;
+.wrfm__side { min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
+@container (min-width: 800px) {
+  .wrfm__grid:not(.wrfm__grid--map) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  .wrfm__map { height: var(--wrfm-height); }
+  .wrfm__scroll { max-height: calc(var(--wrfm-height) - 5.5rem); overflow: auto; }
 }
 
-/* ── OL host (inside .diorama-stage.is-ol) ──────────────────── */
-.diorama-stage.is-ol {
-  position: relative;
-  perspective: none;
-  overflow: visible;
-  padding: 14px 14px 8px;
-  background: linear-gradient(#5c3d24, #2a1a0e);
-  cursor: default;
-  min-height: 0;
-  touch-action: auto;
+/* List */
+.wrfm__tools { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.wrfm__tools p { flex: 1 1 12rem; margin: 0; }
+.wrfm__tools label { display: block; font-weight: 700; margin-bottom: 0.25rem; }
+.wrfm__tools input, .wrfm__tools select {
+  width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; font: inherit;
+  color: var(--wrfm-ink); background: var(--wrfm-bg);
+  border: 1px solid var(--wrfm-soft); border-radius: 4px;
 }
+.wrfm__list, .wrfm__stops ol { list-style: none; margin: 0; padding: 0; }
+.wrfm__list li {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0.75rem;
+  padding: 1rem 0.5rem; margin: 0; border-bottom: 1px solid var(--wrfm-line);
+}
+.wrfm__list li.is-active { background: var(--wrfm-bg); box-shadow: inset 3px 0 0 var(--wrfm-accent); }
+.wrfm__list p { margin: 0.25rem 0 0.5rem; color: var(--wrfm-soft); }
+.wrfm__list h3 { margin: 0; font: inherit; }
+.wrfm__list a { display: inline-block; padding: 0.25rem 0; margin-right: 0.75rem; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+.wrfm__pick {
+  min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-weight: 700; font-size: 1.0625rem; text-align: left;
+  color: inherit; text-decoration: underline; text-underline-offset: 0.2em;
+}
+.wrfm__cat { display: block; font-size: 0.875rem; color: var(--wrfm-soft); }
+.wrfm__note { margin: 0; min-height: 1.5em; }
 
-.ol-host {
-  position: relative;
-  height: min(68vh, 640px);
-  min-height: 420px;
-  border-radius: 3px;
-  overflow: hidden;
-  background: #07111c;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+/* Buttons */
+.wrfm__btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 0.875rem;
+  font: inherit; font-size: 0.9375rem; font-weight: 700; line-height: 1.2; cursor: pointer;
+  text-decoration: none; border: 1px solid var(--wrfm-accent); border-radius: 4px;
+  background: var(--wrfm-accent); color: var(--wrfm-on-accent);
 }
+.wrfm__btn--quiet { background: transparent; border-color: currentColor; color: inherit; }
+.wrfm__btn:hover { text-decoration: underline; }
+.wrfm__btn:disabled { opacity: 0.45; cursor: default; text-decoration: none; }
+.wrfm__btn[aria-pressed="true"] { background: var(--wrfm-accent); border-color: var(--wrfm-accent); color: var(--wrfm-on-accent); }
+.wrfm__btn[aria-pressed="true"][data-stop]::before { content: "✓"; margin-right: 0.4em; }
+.wrfm__actions, .wrfm__row-actions, .wrfm__routes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.wrfm :focus-visible { outline: 3px solid var(--wrfm-ink); outline-offset: 2px; }
+.wrfm__map :focus-visible { outline-color: #14100a; box-shadow: 0 0 0 2px #fff; }
+.wrfm__map .wrfm__popup-title:focus { outline: none; box-shadow: none; }
 
-.map-overlay-body .diorama-stage.is-ol { min-height: 0; }
-.map-overlay-body .ol-host {
-  height: 100%;
-  min-height: 360px;
+/* My stops */
+.wrfm__stops { padding: 1rem; border: 1px solid var(--wrfm-line); border-radius: 4px; background: var(--wrfm-bg); }
+.wrfm__stops h3 { margin: 0 0 0.5rem; }
+.wrfm__stops ol { counter-reset: stop; }
+.wrfm__stops li {
+  counter-increment: stop; display: flex; flex-wrap: wrap; gap: 0.5rem;
+  align-items: center; justify-content: space-between; padding: 0.5rem 0;
 }
+.wrfm__stops li > span:first-child::before { content: counter(stop) ". "; }
+.wrfm__stops .wrfm__actions { margin: 0.75rem 0 0; }
 
-/* ── Inline map button (inside prose text) ──────────────────── */
-.inline-map-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.7em;
-  height: 1.7em;
-  margin: 0 0.18em;
-  padding: 0;
-  vertical-align: -0.28em;
-  border: 1px solid rgba(224, 177, 90, 0.55);
-  background: rgba(224, 177, 90, 0.14);
-  color: var(--gold-300, #f0d9a0);
-  cursor: pointer;
-  border-radius: 50%;
+/* Pins. White on each color is at least 4.5:1. The number and the category say the same thing in text. */
+.wrfm__num, .wrfm__pin, .wrfm__cluster {
+  display: grid; place-items: center; box-sizing: border-box; border-radius: 50%;
+  border: 2px solid #fff; color: #fff; font: 700 14px/1 system-ui, sans-serif;
 }
-.inline-map-btn:hover,
-.place-map-btn:hover,
-.place-map-btn.is-active {
-  border-color: var(--gold-500, #e0be72);
-  background: #1a2734;
+.wrfm__num { width: 32px; height: 32px; }
+.wrfm__pin { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55); }
+.wrfm-c0 { background: #1f4e79; }
+.wrfm-c1 { background: #8a3b12; }
+.wrfm-c2 { background: #2b6336; }
+.wrfm-c3 { background: #66398f; }
+.wrfm-c4 { background: #6d5300; }
+.wrfm-c5 { background: #97205a; }
+.wrfm__cluster { background: #33302a; border-radius: 6px; }
+.wrfm__dot { display: grid; place-items: center; }
+.wrfm__dot i, .wrfm__num--dot::before {
+  content: ""; display: block; width: 12px; height: 12px;
+  background: #33302a; border: 2px solid #fff; transform: rotate(45deg);
 }
+.wrfm__num--dot { border: 0; }
 
-/* ── Itinerary map (completed walk) ─────────────────────────── */
-[data-itinerary-map].diorama-stage.is-ol { min-height: 0; }
-
-[data-itinerary-map] .ol-host {
-  height: min(62vh, 560px);
-  min-height: 360px;
-}
-
-/* ── Light-mode map adjustments ─────────────────────────────── */
-[data-theme="light"] .diorama-stage.is-ol {
-  background: linear-gradient(#c9b48a, #a08650);
-}
-
-[data-theme="light"] .map-field-overlay .modal-head {
-  background: var(--color-surface);
-}
+/* Leaflet popups sit on white in every theme. */
+.wrfm .leaflet-container { font: inherit; font-size: 1rem; }
+.wrfm .leaflet-popup-content-wrapper, .wrfm .leaflet-popup-tip { background: #fff; color: #1b1b1b; border-radius: 6px; }
+.wrfm .leaflet-popup-content { margin: 1rem; line-height: 1.45; }
+.wrfm .leaflet-popup-content p { margin: 0.5rem 0 0; }
+.wrfm .leaflet-container a.leaflet-popup-close-button { width: 32px; height: 32px; line-height: 32px; color: #1b1b1b; }
+.wrfm__popup-title { display: block; padding-right: 1.5rem; font-size: 1.0625rem; }
+.wrfm__popup .wrfm__cat { color: #4a4a4a; }
+.wrfm .wrfm__popup .wrfm__btn { color: #1b1b1b; }
+.wrfm .wrfm__popup .wrfm__btn:not(.wrfm__btn--quiet), .wrfm .wrfm__popup .wrfm__btn[aria-pressed="true"] { color: var(--wrfm-on-accent); }
+.wrfm .wrfm__switch { background: #fff; border-color: #4a4a4a; color: #1b1b1b; }
+.wrfm .wrfm__switch[aria-pressed="true"] { background: #1b1b1b; color: #fff; }
+.wrfm .leaflet-bar a { width: 36px; height: 36px; line-height: 36px; }
+.wrfm-empty { padding: 1rem; border: 1px dashed currentColor; }
