@@ -39,6 +39,7 @@ final class WRB_Cart
         add_filter('woocommerce_product_supports', [$this, 'disable_ajax_button'], 10, 3);
         add_filter('woocommerce_product_add_to_cart_url', [$this, 'button_url'], 10, 2);
         add_filter('woocommerce_product_add_to_cart_text', [$this, 'button_text'], 10, 2);
+        add_filter('woocommerce_product_add_to_cart_description', [$this, 'button_description'], 10, 2);
         // Re-price the cart item.
         add_action('woocommerce_before_calculate_totals', [$this, 'set_cart_item_price'], 20);
         // Display booking details in cart table.
@@ -151,12 +152,15 @@ final class WRB_Cart
 
         $party = [];
         if ($b['adults'] > 0) {
+            /* translators: %d: number of adults */
             $party[] = sprintf(_n('%d adult', '%d adults', $b['adults'], 'wr-bookings'), $b['adults']).' ('.wc_price($pricing['adult']).')';
         }
         if ($b['children'] > 0) {
+            /* translators: %d: number of children */
             $party[] = sprintf(_n('%d child', '%d children', $b['children'], 'wr-bookings'), $b['children']).' ('.wc_price($pricing['child']).')';
         }
         if ($b['seniors'] > 0) {
+            /* translators: %d: number of seniors */
             $party[] = sprintf(_n('%d senior', '%d seniors', $b['seniors'], 'wr-bookings'), $b['seniors']).' ('.wc_price($pricing['senior']).')';
         }
 
@@ -318,6 +322,13 @@ final class WRB_Cart
     public function button_text($text, $product): string
     {
         return WRB_Product_Meta::is_bookable($product->get_id()) ? __('Choose a date', 'wr-bookings') : $text;
+    }
+
+    /** The button's accessible name has to contain the text people see (WCAG 2.5.3). */
+    public function button_description($text, $product): string
+    {
+        /* translators: %s: tour name */
+        return WRB_Product_Meta::is_bookable($product->get_id()) ? sprintf(__('Choose a date: %s', 'wr-bookings'), $product->get_name()) : $text;
     }
 
     /* ── Order item meta ─────────────────────────────────────────────────── */

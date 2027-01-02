@@ -2,3 +2,6 @@
 # Add theme helpers that already return escaped or kses-filtered markup.
 # Example:
 # ^\s*\\?App\\mh_svg_icon\s*\(
+
+# page.blade.php: the already rendered content partial.
+^\s*\$body\s*$

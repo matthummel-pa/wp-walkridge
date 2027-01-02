@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+## 1.9.1 — 2027-01-02
+
+Display fixes found while testing 1.9.0 on WordPress 7.2 with WooCommerce 11.4.2. None of them were caused by WordPress 7.2. Results: `docs/qa/wordpress-7.2.md`.
+
+- Cart, checkout, account, posts, plain pages, archives, search and the 404 page keep a side margin. Headings, lists, links and quotes outside the theme's own sections are styled
+- Contact, comment and search fields have a visible border
+- Tour pages use the full width on desktop. WooCommerce's column widths had squeezed the photo and the booking form
+- Product tabs, notices, "per person" price notes and the "Choose a date" buttons meet 4.5:1 contrast in light and dark
+- The footer signup no longer shows a developer note to visitors
+- The Page intro pattern no longer prints `\n` on the page
+- A page that starts with the Home hero or Page intro block has one h1, not two
+- `tests/browser/compat.mjs` checks all of this on a throwaway site
+
+Walkridge Bookings 1.1.2
+
+- The calendar shows all seven days on narrow screens, and days without a tour are readable
+- "Choose a date" buttons say the same thing to screen readers as they do on screen
+- Checked with WooCommerce 11.4
+
 ## 1.9.0 — 2027-01-01
 
 Field Map rebuilt.

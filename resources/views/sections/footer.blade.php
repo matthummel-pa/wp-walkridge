@@ -11,13 +11,8 @@
         <span class="eyebrow">{{ __('Field notes', 'walkridge') }}</span>
         <h2 class="footer-cta-heading">{{ __('Dates, weather calls, and new departures.', 'walkridge') }}</h2>
         <p class="footer-cta-sub">
-          @if(Identity::showDemoChrome())
-            <?php /* translators: %s: office location / address line */ ?>
-            {{ sprintf(__('A short list from %s. Hook this into your ESP via the wr_newsletter_subscribed action.', 'walkridge'), Identity::addressLine()) }}
-          @else
-            <?php /* translators: %s: office location / address line */ ?>
-            {{ sprintf(__('A short list from %s. Dates, weather calls, and new departures.', 'walkridge'), Identity::addressLine()) }}
-          @endif
+          <?php /* translators: %s: office location / address line */ ?>
+          {{ sprintf(__('A short list from %s. Dates, weather calls, and new departures.', 'walkridge'), Identity::addressLine()) }}
         </p>
         <p data-newsletter-note class="footer-newsletter-note" aria-live="polite" aria-atomic="true">
           @if(isset($_GET['wr_form']) && isset($_GET['wr_msg']))

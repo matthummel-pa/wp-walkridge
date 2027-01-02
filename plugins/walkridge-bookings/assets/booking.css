@@ -156,7 +156,7 @@
 
 .hgb-cal-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 3px;
 }
 .hgb-cal-dow {
@@ -200,7 +200,8 @@
   cursor: not-allowed;
 }
 .hgb-cal-day.hgb-past,
-.hgb-cal-day.hgb-no-slots { color: rgba(255,255,255,.2); }
+.hgb-cal-day.hgb-no-slots { color: var(--color-ink-soft, #d5ccbb); }
+.hgb-cal-day.hgb-past { text-decoration: line-through; }
 .hgb-cal-day.hgb-today {
   border-color: var(--gold-700, #b08932) !important;
   font-weight: 700;
