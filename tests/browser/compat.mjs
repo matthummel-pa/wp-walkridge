@@ -207,6 +207,15 @@ for (const [kind, data] of Object.entries({
   await titles.evaluate((n) => wp.apiFetch({ path: `/wp/v2/pages/${n}?force=true`, method: 'DELETE' }), id);
 }
 
+/* ── Appearance keeps its own screens, before and after the Freemius opt-in ── */
+{
+  const page = await open(admin);
+  await page.goto(`${base}/wp-admin/themes.php`);
+  const links = await page.evaluate(() => [...document.querySelectorAll('#menu-appearance .wp-submenu a')].map((a) => a.getAttribute('href')));
+  check('admin: Appearance lists its screens', ['themes.php', 'nav-menus.php', 'themes.php?page=wr-theme-settings'].every((h) => links.some((l) => l.startsWith(h))), links);
+  await page.close();
+}
+
 /* ── Admin screens ─────────────────────────────────────────────────────────── */
 for (const screen of ['themes.php?page=wr-theme-settings', 'themes.php?page=wr-setup', 'tools.php?page=wr-blocks', 'edit.php?post_type=page', 'customize.php']) {
   const page = await open(admin);

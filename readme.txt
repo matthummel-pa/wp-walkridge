@@ -120,6 +120,7 @@ Original compass mark (header/footer SVG; also `docs/brand/walkridge-mark.svg`):
 * Visible borders on contact, comment and search fields
 * Tour pages use the full width, and the booking calendar shows all seven days
 * Contrast fixes on product tabs, notices and "Choose a date" buttons
+* A new install keeps its Appearance menu before you opt in or activate a license
 * Walkridge Bookings 1.1.2
 
 = 1.9.0 =

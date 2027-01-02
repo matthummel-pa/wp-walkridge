@@ -13,6 +13,8 @@ Display fixes found while testing 1.9.0 on WordPress 7.2 with WooCommerce 11.4.2
 - The footer signup no longer shows a developer note to visitors
 - The Page intro pattern no longer prints `\n` on the page
 - A page that starts with the Home hero or Page intro block has one h1, not two
+- A new install keeps Menus, Widgets, Customize and Theme Settings under Appearance. Freemius takes over the menu item it is given until the site opts in, skips or activates a license, and that was the whole Appearance menu. It is now Theme Settings only
+- The free zip from `bin/build-theme-zip.sh` no longer opens on a license key screen
 - `tests/browser/compat.mjs` checks all of this on a throwaway site
 
 Walkridge Bookings 1.1.2
