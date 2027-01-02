@@ -30,7 +30,7 @@ class PageFields
             'tours' => [
                 'eyebrow' => __('Tours & Tickets', 'walkridge'),
                 'heading' => __('Gettysburg battlefield tours & tickets', 'walkridge'),
-                'intro' => __('Choose from five licensed-guide experiences — each one is a published WooCommerce product you can add to cart. Walking, hike, ADA bus, evening lantern, and private sunrise. Sample checkout only.', 'walkridge'),
+                'intro' => __('Walk it, ride it, hike it, or come after dark. Five tours with a licensed guide, each with its length, pace and group size up front.', 'walkridge'),
             ],
             'guides' => [
                 'eyebrow' => __('Our Guides', 'walkridge'),

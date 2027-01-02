@@ -177,19 +177,24 @@
     }
   });
 
-  var revealEls = document.querySelectorAll(".reveal");
-  if("IntersectionObserver" in window){
+  /* Only sections still below the screen wait for the scroll. Everything else, and everything
+     when this script never runs or the guest asked for less motion, is simply visible. */
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if("IntersectionObserver" in window && !calm){
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(entry){
         if(entry.isIntersecting){
-          entry.target.classList.add("is-visible");
+          entry.target.classList.remove("is-waiting");
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-    revealEls.forEach(function(el){ io.observe(el); });
-  } else {
-    revealEls.forEach(function(el){ el.classList.add("is-visible"); });
+      /* Any part showing is enough. A share of a long phone section left a blank screen. */
+    }, { rootMargin: "0px 0px -40px 0px" });
+    document.querySelectorAll(".reveal").forEach(function(el){
+      if(el.getBoundingClientRect().top < window.innerHeight) return;
+      el.classList.add("is-waiting");
+      io.observe(el);
+    });
   }
 
   var filterBar = document.querySelector("[data-tour-filter]");
@@ -200,7 +205,7 @@
         b.setAttribute("aria-pressed", b.getAttribute("data-filter") === val ? "true" : "false");
       });
       cards.forEach(function(card){
-        var show = val === "all" || card.getAttribute("data-category") === val;
+        var show = val === "" || card.getAttribute("data-category") === val;
         card.classList.toggle("is-hidden", !show);
       });
     };
@@ -208,7 +213,9 @@
       btn.addEventListener("click", function(){ applyFilter(btn.getAttribute("data-filter")); });
     });
     var hash = (window.location.hash || "").replace("#","");
-    if(hash === "after-dark" || hash === "historical") applyFilter(hash);
+    filterBar.querySelectorAll("button").forEach(function(btn){
+      if(hash && btn.getAttribute("data-filter") === hash) applyFilter(hash);
+    });
   }
 
   function wrPost(action, nonce, data, onOk, onErr) {

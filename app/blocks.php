@@ -47,7 +47,7 @@ function wr_register_blocks(): void
                 'secondaryUrl' => ['type' => 'string', 'default' => ''],
                 'imageKey' => ['type' => 'string', 'default' => 'cannon'],
                 'imageUrl' => ['type' => 'string', 'default' => ''],
-                'stats' => ['type' => 'string', 'default' => "14 | Years Guiding\n4.9★ | Average Rating\n15 | Max Group Size\n5 | Tour Experiences"],
+                'stats' => ['type' => 'string', 'default' => ''],
                 'marquee' => ['type' => 'string', 'default' => 'Cemetery Ridge | McPherson Ridge | Little Round Top | Devil’s Den | High Water Mark | Lincoln Square | David Wills House | Baltimore Street | Seminary Ridge'],
                 'leftPathTitle' => ['type' => 'string', 'default' => 'Walk the field'],
                 'leftPathText' => ['type' => 'string', 'default' => 'Daylight tours on Cemetery Ridge, Little Round Top, and the High Water Mark.'],
@@ -350,6 +350,13 @@ add_action('init', function (): void {
         'categories' => ['walkridge'],
         'content' => DemoLayouts::forSlug('home'),
     ]);
+    foreach (DemoLayouts::starters() as $slug => $starter) {
+        register_block_pattern('walkridge/'.$slug, [
+            'title' => $starter['title'],
+            'categories' => ['walkridge'],
+            'content' => $starter['content'],
+        ]);
+    }
     register_block_pattern('walkridge/contact-pattern', [
         'title' => __('Walkridge — Contact desk', 'walkridge'),
         'categories' => ['walkridge'],
@@ -455,7 +462,7 @@ function wr_render_home_hero(array $attrs): string
         <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18.5" stroke="currentColor" stroke-width="1.1"/><path d="M20 4l3.4 16L20 36l-3.4-16z" fill="currentColor"/><path d="M4 20l16-3.4L36 20l-16 3.4z" fill="currentColor" opacity=".4"/><circle cx="20" cy="20" r="3.1" fill="currentColor"/></svg>
       </div>
       <div class="hero-media">
-        <img src="<?php echo esc_url($img); ?>" alt="<?php echo esc_attr__('Historic Gettysburg battlefield monument', 'walkridge'); ?>" fetchpriority="high">
+        <img src="<?php echo esc_url($img); ?>" alt="" fetchpriority="high">
       </div>
       <div class="wrap hero-content">
         <p class="hero-badge"><?php echo esc_html($eyebrow); ?></p>
@@ -463,6 +470,10 @@ function wr_render_home_hero(array $attrs): string
         <?php if ($text !== '') { ?>
           <p class="hero-lede"><?php echo wp_kses_post($text); ?></p>
         <?php } ?>
+        <div class="hero-ctas">
+          <a href="<?php echo esc_url($shop); ?>" class="btn btn-primary"><?php echo esc_html($primary); ?></a>
+          <a href="<?php echo esc_url($tours); ?>" class="btn btn-outline"><?php echo esc_html($secondary); ?></a>
+        </div>
         <?php if ($leftTitle !== '' || $rightTitle !== '') { ?>
         <div class="hero-paths">
           <a class="path-card" href="<?php echo esc_url($tours); ?>#historical">
@@ -475,10 +486,6 @@ function wr_render_home_hero(array $attrs): string
           </a>
         </div>
         <?php } ?>
-        <div class="hero-ctas">
-          <a href="<?php echo esc_url($shop); ?>" class="btn btn-primary"><?php echo esc_html($primary); ?></a>
-          <a href="<?php echo esc_url($tours); ?>" class="btn btn-outline"><?php echo esc_html($secondary); ?></a>
-        </div>
         <?php if ($stats !== []) { ?>
         <div class="hero-stats">
           <?php foreach ($stats as $row) { ?>
@@ -562,6 +569,7 @@ function wr_render_tour_grid(array $attrs): string
     $tours = $limit > 0 ? Tours::all($limit) : Tours::all();
     $showFilters = ! empty($attrs['showFilters']);
     $showCompare = ! empty($attrs['showCompare']);
+    $types = Tours::types($tours);
     $eyebrow = (string) ($attrs['eyebrow'] ?? '');
     $heading = (string) ($attrs['heading'] ?? '');
     $text = (string) ($attrs['text'] ?? '');
@@ -576,17 +584,18 @@ function wr_render_tour_grid(array $attrs): string
     <section class="<?php echo esc_attr(wr_band_section_class($attrs)); ?>" id="<?php echo esc_attr($tourSectionId); ?>">
       <div class="wrap">
         <?php if ($eyebrow || $heading || $text) { ?>
-        <div class="<?php echo esc_attr(wr_head_class($attrs)); ?>" id="historical">
+        <div class="<?php echo esc_attr(wr_head_class($attrs)); ?>">
           <?php if ($eyebrow !== '') { ?><span class="eyebrow"><?php echo esc_html($eyebrow); ?></span><?php } ?>
           <?php if ($heading !== '') { ?><<?php echo esc_attr($headTag); ?>><?php echo esc_html($heading); ?></<?php echo esc_attr($headTag); ?>><?php } ?>
           <?php if ($text !== '') { ?><p><?php echo esc_html($text); ?></p><?php } ?>
         </div>
         <?php } ?>
-        <?php if ($showFilters) { ?>
+        <?php if ($showFilters && count($types) > 1) { ?>
         <div class="filter-bar" data-tour-filter role="group" aria-label="<?php esc_attr_e('Filter tours', 'walkridge'); ?>">
-          <button type="button" data-filter="all" aria-pressed="true"><?php esc_html_e('All tours', 'walkridge'); ?></button>
-          <button type="button" data-filter="historical"><?php esc_html_e('Historical', 'walkridge'); ?></button>
-          <button type="button" data-filter="after-dark"><?php esc_html_e('After dark', 'walkridge'); ?></button>
+          <button type="button" data-filter="" aria-pressed="true"><?php esc_html_e('All tours', 'walkridge'); ?></button>
+          <?php foreach ($types as $key => $label) { ?>
+          <button type="button" data-filter="<?php echo esc_attr($key); ?>" aria-pressed="false"><?php echo esc_html($label); ?></button>
+          <?php } ?>
         </div>
         <?php } ?>
         <div class="tour-grid reveal products">
@@ -595,7 +604,8 @@ function wr_render_tour_grid(array $attrs): string
               echo '<p>'.esc_html__('No tours are published yet. Add WooCommerce products or run the setup seed.', 'walkridge').'</p>';
           } else {
               foreach ($tours as $tour) {
-                  echo wp_kses_post(view('partials.tour-card', ['tour' => $tour])->render());
+                  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The view escapes each value. wp_kses_post() would drop the photo's lazy loading.
+                  echo view('partials.tour-card', ['tour' => $tour])->render();
               }
           }
     ?>
@@ -607,23 +617,29 @@ function wr_render_tour_grid(array $attrs): string
           <table class="compare">
             <thead>
               <tr>
-                <th><?php esc_html_e('Tour', 'walkridge'); ?></th>
+                <th scope="col"><?php esc_html_e('Tour', 'walkridge'); ?></th>
                 <th><?php esc_html_e('Type', 'walkridge'); ?></th>
                 <th><?php esc_html_e('Duration', 'walkridge'); ?></th>
-                <th><?php esc_html_e('Cap', 'walkridge'); ?></th>
-                <th><?php esc_html_e('Adult', 'walkridge'); ?></th>
-                <th></th>
+                <th><?php esc_html_e('Group', 'walkridge'); ?></th>
+                <th><?php esc_html_e('From', 'walkridge'); ?></th>
+                <th><span class="visually-hidden"><?php esc_html_e('Book', 'walkridge'); ?></span></th>
               </tr>
             </thead>
             <tbody>
-              <?php foreach ($tours as $tour) { ?>
-                <tr<?php echo ($tour['category'] ?? '') === 'after-dark' ? ' id="after-dark"' : ''; ?>>
-                  <td><?php echo esc_html($tour['title']); ?></td>
+              <?php
+              $evening = false;
+            foreach ($tours as $tour) {
+                // The first evening tour is where #after-dark links land.
+                $mark = ! $evening && ! empty($tour['lantern']);
+                $evening = $evening || $mark;
+                ?>
+                <tr<?php echo $mark ? ' id="after-dark"' : ''; ?>>
+                  <th scope="row"><?php echo esc_html($tour['title']); ?></th>
                   <td><?php echo esc_html($tour['kicker']); ?></td>
                   <td><?php echo esc_html($tour['duration']); ?></td>
                   <td><?php echo esc_html($tour['capacity']); ?></td>
                   <td><?php echo esc_html(Tours::formatPrice($tour)); ?></td>
-                  <td><a href="<?php echo esc_url($tour['url']); ?>"><?php esc_html_e('Book This Tour', 'walkridge'); ?></a></td>
+                  <td><a href="<?php echo esc_url($tour['url']); ?>"><?php esc_html_e('See dates', 'walkridge'); ?><span class="visually-hidden">: <?php echo esc_html($tour['title']); ?></span></a></td>
                 </tr>
               <?php } ?>
             </tbody>
@@ -865,6 +881,10 @@ function wr_render_faq_list(array $attrs): string
     if ($rows === []) {
         return '';
     }
+    wr_collect_questions(array_values(array_filter(
+        array_map(static fn (array $row): array => [$row[0], $row[1] ?? ''], $rows),
+        static fn (array $row): bool => $row[1] !== ''
+    )));
     $headTag = wr_heading_tag($attrs);
     ob_start();
     ?>

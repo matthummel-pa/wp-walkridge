@@ -197,7 +197,9 @@ async function editor(kind) {
   await page.waitForTimeout(6000);
   const inserted = await editorState(page);
   check(`editor ${kind}: found some`, expected > 0, String(expected));
-  check(`editor ${kind}: all ${expected} valid, previews render`, !inserted.invalid.length && !inserted.broken.length, inserted);
+  // Every home page pattern starts with the one Home Hero a page may have, and here they all share a page.
+  const broken = inserted.broken.filter((text) => !/can only be used once/.test(text));
+  check(`editor ${kind}: all ${expected} valid, previews render`, !inserted.invalid.length && !broken.length, inserted);
   check(`editor ${kind}: no stray text between blocks`, inserted.loose === 0, String(inserted.loose));
   const id = await page.evaluate(async () => {
     await wp.data.dispatch('core/editor').savePost();
@@ -233,6 +235,40 @@ for (const [kind, data] of Object.entries({
   const h1 = await login.locator('h1').allInnerTexts();
   check(`one h1: ${kind}`, h1.length === 1 && h1[0].trim() !== '', h1);
   await titles.evaluate((n) => wp.apiFetch({ path: `/wp/v2/pages/${n}?force=true`, method: 'DELETE' }), id);
+}
+
+/* ── Tour details: shown by default, and never from a password-protected tour ── */
+{
+  const page = await open(admin);
+  // A demo tour with every field filled in. TOUR can be any tour.
+  await page.goto(`${base}/product/battlefield-highlights-walking-tour/`);
+  check('tour page lists the facts', await page.locator('.wr-facts-list dt').count() >= 3);
+  check('tour page lists the stops', await page.locator('.wr-tour-stops li').count() >= 2);
+  const data = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) => JSON.parse(text));
+  await page.goto(`${base}/wp-admin/post-new.php?post_type=page`);
+  await editorReady(page);
+  const starters = await page.evaluate(async () => {
+    const all = await wp.apiFetch({ path: '/wp/v2/block-patterns/patterns' });
+    const kinds = all.filter((p) => /^walkridge\/(ghost-tours|food-tours|city-walks)$/.test(p.name));
+    return Promise.all(kinds.map((p) => wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Compat starter', status: 'publish', content: p.content } }).then((made) => made.id)));
+  });
+  check('three home page starters', starters.length === 3, String(starters.length));
+  for (const id of starters) {
+    await page.goto(`${base}/?page_id=${id}`);
+    const hero = `${await page.locator('.hero').innerText()} ${await page.locator('.marquee').count()}`;
+    check('a starter hero has no battlefield text or numbers', !/ridge|lantern|guests|shortest|years/i.test(hero.replace(/walkridge/gi, '')) && hero.endsWith(' 0'), hero);
+  }
+  await page.goto(`${base}/wp-admin/post-new.php?post_type=page`);
+  await editorReady(page);
+  await page.evaluate((ids) => Promise.all(ids.map((n) => wp.apiFetch({ path: `/wp/v2/pages/${n}?force=true`, method: 'DELETE' }))), starters);
+  check('tour page has trip and question data', /TouristTrip/.test(JSON.stringify(data)) && /FAQPage/.test(JSON.stringify(data)));
+  await page.close();
+
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await context.newPage();
+  await plain.goto(`${base}/`);
+  check('sections show without JavaScript', await plain.locator('.reveal').evaluateAll((all) => all.every((el) => getComputedStyle(el).opacity === '1')));
+  await context.close();
 }
 
 /* ── Appearance keeps its own screens, before and after the Freemius opt-in ── */

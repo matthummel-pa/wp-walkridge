@@ -6,6 +6,7 @@
 
 namespace App;
 
+use App\Support\Identity;
 use App\Support\UpdateInfoControl;
 use WP_Customize_Manager;
 
@@ -26,6 +27,8 @@ add_action('customize_register', function (WP_Customize_Manager $wp_customize) {
         'wr_cta_url' => [__('Header button URL', 'walkridge'), ''],
         'wr_rail_left' => [__('Header rail (left)', 'walkridge'), ''],
         'wr_rail_right' => [__('Header rail (right)', 'walkridge'), ''],
+        'wr_schedule_line' => [__('Info strip: when tours run', 'walkridge'), __('Tours depart daily, rain or shine', 'walkridge')],
+        'wr_guide_line' => [__('Info strip: your guides', 'walkridge'), __('Association-licensed guides', 'walkridge')],
         'wr_credit_text' => [__('Footer credit text', 'walkridge'), 'Theme by Matt Hummel'],
         'wr_credit_url' => [__('Footer credit URL', 'walkridge'), 'https://matthummel.com/'],
         'wr_social_facebook' => [__('Facebook URL', 'walkridge'), ''],
@@ -78,6 +81,17 @@ add_action('customize_register', function (WP_Customize_Manager $wp_customize) {
     $wp_customize->add_control('wr_footer_blurb', [
         'label' => __('Footer blurb', 'walkridge'),
         'description' => __('Leave empty for the concept sentence.', 'walkridge'),
+        'section' => 'wr_identity',
+        'type' => 'textarea',
+    ]);
+
+    $wp_customize->add_setting('wr_promises', [
+        'default' => Identity::promisesText(),
+        'sanitize_callback' => 'sanitize_textarea_field',
+    ]);
+    $wp_customize->add_control('wr_promises', [
+        'label' => __('Promises', 'walkridge'),
+        'description' => __('One per line. Shown by the booking button and in the footer.', 'walkridge'),
         'section' => 'wr_identity',
         'type' => 'textarea',
     ]);

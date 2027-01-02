@@ -30,7 +30,7 @@ class DemoLayouts
                 'title' => 'Walk the ground where <em>history turned.</em>',
                 'text' => 'Small-group walking, bus, and evening lantern tours of the battlefield — led by licensed guides who bring the three days of July 1863 to life, right where it happened.',
                 'secondaryLabel' => 'See All Tours',
-                'stats' => "14 | Years Guiding\n4.9★ | Average Rating\n15 | Max Group Size\n5 | Tour Experiences",
+                'stats' => "5 | Ways to tour\n15 | Largest walking group\n90 min | Shortest tour",
                 'marquee' => 'Cemetery Ridge | McPherson Ridge | Little Round Top | Devil’s Den | High Water Mark | Lincoln Square | David Wills House | Baltimore Street | Seminary Ridge',
                 'leftPathTitle' => 'Walk the field',
                 'leftPathText' => 'Daylight tours on Cemetery Ridge, Little Round Top, and the High Water Mark.',
@@ -54,7 +54,7 @@ class DemoLayouts
                 'leftTitle' => 'Battlefield walking, bus, hike & private sunrise',
                 'leftText' => 'Cemetery Ridge, McPherson Ridge, Little Round Top, Devil’s Den, the High Water Mark.',
                 'rightEyebrow' => 'After Dark',
-                'rightTitle' => 'Ghosts of Gettysburg Lantern Walk',
+                'rightTitle' => 'After-Dark Lantern Walk',
                 'rightText' => 'Downtown. Lincoln Square. The David Wills House. Candlelit storytelling from the record.',
             ]),
             self::comment('walkridge/timeline', [
@@ -84,7 +84,7 @@ class DemoLayouts
                 'eyebrow' => 'Also On Offer',
                 'heading' => 'Groups, gifts, and an easier way in.',
                 'text' => 'Features most tour operators forget until the phone rings.',
-                'items' => "Gift certificates | Give a licensed-guide tour instead of a souvenir. Guest services issues certificates mapped to a simple product. | WooCommerce | /contact/\nPrivate groups | The Sunrise Private Battlefield Experience is capped at six. Larger families, schools, and corporate groups: call the sample desk. | Schools & reunions | /contact/\nADA bus loop | The deluxe bus tour is seated and ADA accessible. Walking tours use uneven ground and are not wheelchair accessible. | Access | /contact/",
+                'items' => "Gift certificates | Give a licensed-guide tour instead of a souvenir. Guest services sends the certificate by email or post. | Gifts | /contact/\nPrivate groups | The Sunrise Private Battlefield Experience is capped at six. Larger families, schools, and corporate groups: call the sample desk. | Schools & reunions | /contact/\nADA bus loop | The deluxe bus tour is seated and ADA accessible. Walking tours use uneven ground and are not wheelchair accessible. | Access | /contact/",
             ]),
             self::comment('walkridge/book-band', [
                 'heading' => 'Reserve your spot in three minutes.',
@@ -106,6 +106,112 @@ class DemoLayouts
     }
 
     /**
+     * Home page starters for other kinds of tour company. Each is a pattern in the editor.
+     *
+     * @return array<string, array{title: string, content: string}>
+     */
+    public static function starters(): array
+    {
+        $kinds = [
+            'ghost-tours' => [
+                'title' => __('Walkridge — Home for ghost and evening tours', 'walkridge'),
+                'hero' => __('The stories this town tells <em>after dark.</em>', 'walkridge'),
+                'text' => __('Evening walks through the old streets with a guide who knows which stories are true, and which ones people only swear are.', 'walkridge'),
+                'grid' => __('Pick your night.', 'walkridge'),
+                'gridText' => __('Family-friendly early walks, later ones for grown-ups, and private groups.', 'walkridge'),
+                'expect' => [
+                    __('Will it be scary?', 'walkridge').' | '.__('Say how scary each tour is, and what age it suits.', 'walkridge'),
+                    __('Dress for the evening', 'walkridge').' | '.__('Comfortable shoes and a layer. We stay outside for the whole walk.', 'walkridge'),
+                    __('Find your guide', 'walkridge').' | '.__('Describe the meeting spot and what your guide is holding.', 'walkridge'),
+                ],
+                'faq' => [
+                    __('Is it suitable for children?', 'walkridge').' | '.__('Add the ages for each tour here.', 'walkridge'),
+                    __('Do you go inside any buildings?', 'walkridge').' | '.__('Say which ones, or that the walk stays outside.', 'walkridge'),
+                    __('Does it run in the rain?', 'walkridge').' | '.__('Add your weather policy here.', 'walkridge'),
+                ],
+            ],
+            'food-tours' => [
+                'title' => __('Walkridge — Home for food tours', 'walkridge'),
+                'hero' => __('Eat where <em>the locals do.</em>', 'walkridge'),
+                'text' => __('A walk, a handful of kitchens and the people who run them. Come hungry and leave with a list of places to go back to.', 'walkridge'),
+                'grid' => __('Choose your table.', 'walkridge'),
+                'gridText' => __('Lunch walks, evening tastings and private groups.', 'walkridge'),
+                'expect' => [
+                    __('Come hungry', 'walkridge').' | '.__('Say how many tastings there are and whether they add up to a meal.', 'walkridge'),
+                    __('Tell us what you can’t eat', 'walkridge').' | '.__('List the diets you can handle and how much notice you need.', 'walkridge'),
+                    __('An easy walk', 'walkridge').' | '.__('Add the distance and how often you sit down.', 'walkridge'),
+                ],
+                'faq' => [
+                    __('Can you handle allergies?', 'walkridge').' | '.__('Say what you can and can’t promise. Guests plan around this answer.', 'walkridge'),
+                    __('Are drinks included?', 'walkridge').' | '.__('Add what is poured and what costs extra.', 'walkridge'),
+                    __('Can children come?', 'walkridge').' | '.__('Add ages and the child price.', 'walkridge'),
+                ],
+            ],
+            'city-walks' => [
+                'title' => __('Walkridge — Home for city and history walks', 'walkridge'),
+                'hero' => __('See the city <em>at walking pace.</em>', 'walkridge'),
+                'text' => __('Small-group walks with a local guide. Good shoes, good stories and time for your questions.', 'walkridge'),
+                'grid' => __('Choose your walk.', 'walkridge'),
+                'gridText' => __('Compare length, pace and price, then pick a date.', 'walkridge'),
+                'expect' => [
+                    __('Small groups', 'walkridge').' | '.__('Add your real group size. Guests look for this number.', 'walkridge'),
+                    __('The route', 'walkridge').' | '.__('Say how far you walk, and whether there are hills or steps.', 'walkridge'),
+                    __('Where we meet', 'walkridge').' | '.__('Name the spot and the nearest parking or transit stop.', 'walkridge'),
+                ],
+                'faq' => [
+                    __('Is the route step-free?', 'walkridge').' | '.__('Describe the route, or offer one that is.', 'walkridge'),
+                    __('What if I need to cancel?', 'walkridge').' | '.__('Add your cancellation window here.', 'walkridge'),
+                    __('Do you run private tours?', 'walkridge').' | '.__('Add group sizes and how to ask.', 'walkridge'),
+                ],
+            ],
+        ];
+
+        $starters = [];
+        foreach ($kinds as $slug => $kind) {
+            $starters[$slug] = [
+                'title' => $kind['title'],
+                'content' => implode("\n\n", [
+                    self::comment('walkridge/home-hero', [
+                        'title' => $kind['hero'],
+                        'text' => $kind['text'],
+                        'imageKey' => 'downtown',
+                        // Numbers belong to the owner. None is better than an invented one.
+                        'stats' => '',
+                        'marquee' => '',
+                        'leftPathTitle' => '',
+                        'leftPathText' => '',
+                        'rightPathTitle' => '',
+                        'rightPathText' => '',
+                    ]),
+                    self::comment('walkridge/info-strip', []),
+                    self::comment('walkridge/tour-grid', [
+                        'eyebrow' => __('Tours', 'walkridge'),
+                        'heading' => $kind['grid'],
+                        'text' => $kind['gridText'],
+                    ]),
+                    self::comment('walkridge/card-grid', [
+                        'variant' => 'expect',
+                        'alt' => true,
+                        'eyebrow' => __('Before you come', 'walkridge'),
+                        'heading' => __('What to expect.', 'walkridge'),
+                        'items' => implode("\n", $kind['expect']),
+                    ]),
+                    self::comment('walkridge/faq-list', [
+                        'eyebrow' => __('Questions', 'walkridge'),
+                        'heading' => __('Before you book', 'walkridge'),
+                        'items' => implode("\n", $kind['faq']),
+                    ]),
+                    self::comment('walkridge/book-band', [
+                        'heading' => __('Ready to pick a date?', 'walkridge'),
+                    ]),
+                ]),
+            ];
+        }
+
+        return $starters;
+    }
+
+    /**
      * @param  array{eyebrow?: string, heading?: string, intro?: string}  $intro
      */
     public static function tours(array $intro): string
@@ -118,22 +224,8 @@ class DemoLayouts
             self::comment('walkridge/tour-grid', [
                 'eyebrow' => 'Choose Your Tour',
                 'heading' => 'Five ways to walk the field.',
-                'text' => 'Every tour is a catalog product led by an Association-licensed guide and capped at a small group size. Prices are per person in USD; children are ages 6–12 and seniors are 65+. Book This Tour opens the product page.',
+                'text' => 'Every tour is led by an Association-licensed guide and kept to a small group. Filter by day or evening, then compare them side by side.',
             ]),
-            '<!-- wp:heading {"textAlign":"center"} -->
-<h2 class="wp-block-heading has-text-align-center">Shop the tour catalog</h2>
-<!-- /wp:heading -->',
-            '<!-- wp:paragraph {"align":"center"} -->
-<p class="has-text-align-center">Each offering is a published WooCommerce product. Add to cart from this grid or open a product page to check out. Sample desk: (717) 555-0100 · tours@walkridge.test.</p>
-<!-- /wp:paragraph -->',
-            '<!-- wp:shortcode -->
-[products category="tours" columns="3" limit="12" orderby="menu_order" order="ASC"]
-<!-- /wp:shortcode -->',
-            '<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
-<div class="wp-block-buttons"><!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/shop/">View all products</a></div>
-<!-- /wp:button --></div>
-<!-- /wp:buttons -->',
             self::comment('walkridge/timeline', [
                 'eyebrow' => 'July 1–3, 1863',
                 'heading' => 'Match a tour to the ground.',
@@ -268,7 +360,7 @@ class DemoLayouts
                 'variant' => 'feature',
                 'eyebrow' => 'Plan Ahead',
                 'heading' => 'Gifts, groups, and an easier way in.',
-                'items' => "Gift certificates | Ask guest services to issue a certificate toward any of the five tours. In Sage this becomes a WooCommerce simple product. | Give the walk | #\nPrivate groups | The Sunrise Private Battlefield Experience is built for up to six guests. Families, reunions, schools, and corporate groups: use the form. | Groups & schools | #",
+                'items' => "Gift certificates | Ask guest services to issue a certificate toward any of the five tours. | Give the walk | #\nPrivate groups | The Sunrise Private Battlefield Experience is built for up to six guests. Families, reunions, schools, and corporate groups: use the form. | Groups & schools | #",
             ]),
             self::comment('walkridge/contact-desk', []),
             self::comment('walkridge/faq-list', [
@@ -386,10 +478,8 @@ class DemoLayouts
      */
     public static function comment(string $name, array $attrs): string
     {
-        $clean = array_filter(
-            $attrs,
-            static fn ($v) => $v !== '' && $v !== null
-        );
+        // Keep an empty string. It means "nothing here". Left out, the block puts its own default text back.
+        $clean = array_filter($attrs, static fn ($v): bool => $v !== null);
 
         if (function_exists('serialize_block')) {
             return serialize_block([

@@ -537,8 +537,10 @@ body.admin-bar .mobile-nav{ top: calc(var(--header-h) + 32px); }
 .section-head--center{ text-align:center; }
 .section-head--right{ text-align:right; }
 
-.reveal{ opacity:0; transform:translateY(26px) rotate(0.45deg); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
-.reveal.is-visible{ opacity:1; transform:none; }
+/* Visible by default. app.js adds .is-waiting only to sections still below the screen. */
+.reveal{ transition: opacity 0.5s var(--ease), transform 0.5s var(--ease); }
+.reveal.is-waiting{ opacity:0; transform:translateY(18px); }
+@media print{ .reveal.is-waiting{ opacity:1; transform:none; } }
 
 .about-grid{ display:grid; gap:2.6rem; align-items:center; }
 @media (min-width:900px){ .about-grid{ grid-template-columns:1fr 1fr; gap:3.5rem; } }
@@ -625,7 +627,7 @@ body.admin-bar .mobile-nav{ top: calc(var(--header-h) + 32px); }
 }
 .tour-card:hover{ transform:translateY(-6px) rotate(-0.35deg); border-color: var(--brick); }
 .tour-card.is-hidden{ display:none; }
-.tour-card[data-category="after-dark"]{ background: linear-gradient(180deg, #16101c, var(--slate-850)); }
+.tour-card--evening{ background: linear-gradient(180deg, #16101c, var(--slate-850)); }
 .tour-banner{
   height:148px; position:relative;
   display:flex; align-items:center; justify-content:center;
@@ -655,9 +657,6 @@ body.admin-bar .mobile-nav{ top: calc(var(--header-h) + 32px); }
   padding:0.28rem 0.58rem; border-radius: var(--radius-sm); background: rgba(240,217,160,0.1); color:var(--gold-300);
   display:inline-flex; align-items:center; gap:0.3rem;
 }
-.chip-easy{ background: rgba(90,170,120,0.16); color:#b7e4c7; }
-.chip-moderate{ background: rgba(224,190,114,0.16); color:#f0d9a0; }
-.chip-strenuous{ background: rgba(210,110,90,0.18); color:#f3c0b4; }
 .tour-card h3, .tour-card__title{ font-size:1.32rem; font-weight:700; letter-spacing:-0.025em; line-height:1.2; }
 .tour-card .desc{ font-size:0.9rem; color:var(--color-ink-soft); flex:1; }
 .tour-price-row{ display:flex; align-items:baseline; justify-content:space-between; margin-top:0.25rem; }
@@ -1414,9 +1413,6 @@ select:focus-visible,
 [data-theme="light"] .section-head p { color: var(--color-ink-soft); }
 [data-theme="light"] .eyebrow { color: var(--gold-800); }
 [data-theme="light"] .eyebrow--light { color: var(--gold-700); }
-/* .reveal — base animation start-state applies in both modes; do NOT override it here.
-   Explicitly ensure .is-visible wins in light mode with boosted specificity. */
-[data-theme="light"] .reveal.is-visible { opacity: 1 !important; transform: none !important; }
 
 /* ── About / Guide cards ────────────────────────────────────── */
 [data-theme="light"] .about-copy p { color: var(--color-ink-soft); }
@@ -1452,7 +1448,7 @@ select:focus-visible,
   background: var(--color-surface);
   border-color: var(--color-border);
 }
-[data-theme="light"] .tour-card[data-category="after-dark"] {
+[data-theme="light"] .tour-card--evening {
   background: linear-gradient(180deg, var(--parchment-200), var(--parchment-100));
 }
 [data-theme="light"] .tour-card h3, [data-theme="light"] .tour-card__title { color: var(--slate-950); }
@@ -1462,9 +1458,6 @@ select:focus-visible,
   background: rgba(116, 87, 46, 0.1);
   color: var(--gold-800);
 }
-[data-theme="light"] .chip-easy       { background: rgba(30, 107, 60, 0.1); color: #1d6b3c; }
-[data-theme="light"] .chip-moderate   { background: rgba(138, 94, 12, 0.1); color: var(--gold-800); }
-[data-theme="light"] .chip-strenuous  { background: rgba(163, 52, 31, 0.12); color: #a3341f; }
 [data-theme="light"] .filter-bar button {
   color: var(--slate-800);
   border-color: var(--color-border);
@@ -1949,17 +1942,8 @@ select:focus-visible,
   clip-path: var(--ticket);
   white-space: nowrap;
 }
-.chip--easy        { background: rgba(80,200,120,0.1); border-color: rgba(80,200,120,0.3); color: #6ee7a0; }
-.chip--moderate    { background: rgba(224,190,114,0.1); border-color: rgba(224,190,114,0.25); color: var(--gold-300); }
-.chip--strenuous   { background: rgba(211,106,58,0.1); border-color: rgba(211,106,58,0.3); color: var(--brick-soft); }
-.chip--time        { background: rgba(100,160,220,0.1); border-color: rgba(100,160,220,0.22); color: #93c5fd; }
-.chip--group       { background: rgba(160,120,220,0.1); border-color: rgba(160,120,220,0.22); color: #c4b5fd; }
 
 [data-theme="light"] .chip           { background: rgba(107,82,31,0.07); border-color: rgba(107,82,31,0.22); color: var(--gold-800); }
-[data-theme="light"] .chip--easy     { background: rgba(22,163,74,0.07); border-color: rgba(22,163,74,0.2); color: #15803d; }
-[data-theme="light"] .chip--strenuous{ background: rgba(194,65,12,0.08); border-color: rgba(194,65,12,0.2); color: #c2410c; }
-[data-theme="light"] .chip--time     { background: rgba(29,78,216,0.07); border-color: rgba(29,78,216,0.18); color: #1d4ed8; }
-[data-theme="light"] .chip--group    { background: rgba(109,40,217,0.07); border-color: rgba(109,40,217,0.18); color: #6d28d9; }
 
 
 /* ── WC product loop — enhanced grid ────────────────────────────────────── */
@@ -2767,3 +2751,83 @@ select:focus-visible,
 
 /* "per person" was 2.84:1 on the white card. */
 [data-theme="light"] .tour-price small{ color: var(--color-ink-soft); }
+
+/* ── 1.10.0: tour facts, tour page and phone layout ───────────── */
+
+/* The button comes first, so it stays on screen on a laptop and on a phone. */
+.hero{ min-height:min(84svh, 760px); }
+.hero-content{ padding-block:4.5rem 2.6rem; }
+.hero-ctas{ margin-bottom:1.6rem; }
+@media (max-width:899px){
+  .hero{ min-height:0; }
+  .hero-content{ padding-block:3.2rem 2.2rem; }
+  /* The bar at the bottom already has this button, and the name needs the room. */
+  .header-actions .header-cta{ display:none; }
+  /* It sat on top of the text and the bottom bar. */
+  .concept-badge{ position:static; display:flex; justify-content:center; box-shadow:none; margin:1rem var(--gutter) 5.5rem; }
+}
+
+/* Cards */
+.tour-banner{ overflow:hidden; }
+.tour-banner__img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.tour-card--evening .tour-banner__img{ filter:brightness(0.62) saturate(0.8); }
+.tour-meta{ list-style:none; margin:0; padding:0; }
+.tour-kicker, [data-theme="light"] .tour-kicker, .wr-card__badge, [data-theme="light"] .wr-card__badge{ background:var(--navy); color:var(--gold-300); }
+.chip{ white-space:normal; }
+.tour-card__title a{ display:flex; align-items:center; min-height:44px; color:inherit; text-decoration:none; }
+.tour-card__title a:hover{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:0.15em; }
+.tour-rating{ font-size:0.88rem; font-weight:700; color:var(--color-ink-soft); }
+.tour-rating [aria-hidden]{ color:var(--gold-600); }
+.tour-cancel{ font-size:0.86rem; color:var(--color-ink-soft); }
+.tour-cancel::before, .wr-promises li::before{ content:"✓ " / ""; font-weight:700; color:var(--gold-500); }
+:is([data-theme="light"]) :is(.tour-cancel, .wr-promises li)::before{ color:var(--gold-800); }
+.compare th[scope="row"]{ font-family:inherit; font-size:inherit; letter-spacing:normal; text-transform:none; color:var(--color-ink); }
+
+/* Tour page */
+.wr-facts-list{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(8.5rem, 1fr)); gap:0.9rem 1.4rem;
+  margin:1.3rem 0; padding:1.1rem 0; border-block:1px solid var(--color-border);
+}
+.wr-facts-list dt{ font-size:0.84rem; color:var(--color-ink-soft); }
+.wr-facts-list dd{ margin:0.1rem 0 0; font-weight:700; line-height:1.4; }
+.wr-facts-list a{ display:inline-block; padding-block:0.2rem; color:var(--gold-300); }
+[data-theme="light"] .wr-facts-list a{ color:var(--gold-800); }
+/* Hidden labels in the table are positioned, so without this they widen the page. */
+.compare-wrapper{ position:relative; }
+.woocommerce div.product .product_meta{ margin-top:1rem; font-size:0.86rem; color:var(--color-ink-soft); }
+@media (min-width:900px){ .woocommerce .related ul.products{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+
+.wr-book-anchor{ scroll-margin-top:calc(var(--header-h) + 1.5rem); }
+.wr-promises{ list-style:none; margin:1rem 0 0; padding:0; display:flex; flex-wrap:wrap; gap:0.35rem 1.3rem; font-size:0.92rem; color:var(--color-ink-soft); }
+
+.wr-tour-details{ display:grid; gap:2.6rem; margin-top:1.4rem; }
+@media (min-width:900px){ .wr-single-product .wr-tour-details{ grid-column:1 / -1; } }
+.wr-tour-details h2{ font-size:clamp(1.35rem, 2.4vw, 1.75rem); margin-bottom:0.9rem; }
+.wr-tour-lists{ display:grid; gap:1.8rem; grid-template-columns:repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.wr-tour-list ul{ display:grid; gap:0.5rem; }
+.wr-tour-list li{ padding-inline-start:1.6rem; position:relative; }
+.wr-tour-list li::before{ position:absolute; inset-inline-start:0; font-weight:700; color:var(--gold-500); content:"•" / ""; }
+.wr-tour-list--yes li::before{ content:"✓" / ""; }
+.wr-tour-list--no li::before{ content:"–" / ""; color:var(--color-ink-soft); }
+[data-theme="light"] .wr-tour-list:not(.wr-tour-list--no) li::before{ color:var(--gold-800); }
+
+.wr-tour-stops ol{ list-style:none; margin:0; margin-inline-start:7px; padding:0; max-width:44rem; }
+.wr-tour-stops li{ position:relative; padding-block:0 1.5rem; padding-inline:2rem 0; border-inline-start:2px solid var(--color-border); }
+.wr-tour-stops li::before{
+  content:""; position:absolute; inset-inline-start:-8px; top:0.3rem; width:14px; height:14px; border-radius:50%;
+  background:var(--gold-500); border:3px solid var(--color-bg);
+}
+.wr-tour-stops li:last-child{ border-color:transparent; padding-bottom:0; }
+.wr-tour-stops h3{ font-size:1.08rem; }
+.wr-tour-stops p{ margin-top:0.3rem; color:var(--color-ink-soft); }
+
+.wr-tour-questions{ max-width:44rem; }
+.wr-tour-questions details{ border-bottom:1px solid var(--color-border); }
+.wr-tour-questions summary{ min-height:44px; padding:0.85rem 0; font-weight:700; cursor:pointer; }
+.wr-tour-questions p{ padding-bottom:1rem; color:var(--color-ink-soft); }
+
+/* Phone booking bar on a tour page: price on one side, the way to the dates on the other. */
+.sticky-book--tour{ align-items:center; justify-content:space-between; }
+.sticky-book__price{ font-family:var(--font-mono); font-size:1.15rem; font-weight:700; color:var(--gold-300); line-height:1.2; }
+.sticky-book__price small{ font-size:0.78rem; font-weight:500; }
+[data-theme="light"] .sticky-book__price{ color:var(--gold-800); }
