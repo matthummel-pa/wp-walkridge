@@ -42,6 +42,12 @@ class TourDetails
             return $value;
         }
 
+        // Cards say "/ adult" until the owner saves the tab, so put it in the field. A save for
+        // another reason then keeps it.
+        if ($key === '_wr_price_unit') {
+            return self::priceUnit($product);
+        }
+
         return in_array($key, self::DEMO_FALLBACK, true) ? self::text($product, $key) : '';
     }
 
